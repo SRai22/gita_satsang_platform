@@ -1,0 +1,10 @@
+/progress.md
+/checks.md
+/sources/task.md
+
+node_modules/
+/.build/
+/.expo/
+/apps/mobile/.expo/
+/apps/mobile/android/
+/apps/mobile/ios/

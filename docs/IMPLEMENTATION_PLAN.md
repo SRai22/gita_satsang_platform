@@ -1,0 +1,29 @@
+# Implementation backlog
+
+Status legend — scaffolded: source exists and native verification is pending. Verified locally: the recorded checks passed and a repository or device step remains. Done: tested in the stated environment. Open: work has yet to start. No remote project or issue tracker created.
+
+| ID | Status | Task | Acceptance / dependencies |
+|---|---|---|---|
+| P0-01 | done | Document agreed product decisions and agent boundaries | docs + AGENTS.md present |
+| P0-02 | verified locally | Expo workspace and five tabs | Mobile typecheck and physical Android reader smoke test passed. iPhone and iPad installation and smoke testing remain pending. |
+| P0-03 | done | Deterministic fixture retrieval and URL validation | Six core tests pass |
+| P0-04 | verified locally | Dependency lock and SDK/runtime decision | The root lockfile covers the workspace manifests. `npm ci` and Expo compatibility check passed with Expo 54.0.38, React Native 0.81.5, and Node 24.18.0. Production SDK assessment remains pending. |
+| P0-05 | open | GitaViśva schema/rights inventory | Pin commit, map numbering, source rights manifest and clearance |
+| P1-01 | open | Normalize corpus and package validation | P0-05; reproducible validated fixture import |
+| P1-02 | open | SQLite scripture store and FTS | P1-01; offline exact and concept retrieval, migration tests |
+| P1-03 | open | Full reader and accessible related links | P1-02; cleared 18-chapter corpus, edition mapping |
+| P2-01 | scaffolded | Learning activity and bookmarks | Physical Android bookmark and resume persistence passed after offline restart. Reset and export controls remain pending. |
+| P2-02 | open | Daily learning, study journeys, memorization | P1-03; no spiritual ranking |
+| P2-03 | open | Isolated private journal | privacy threat model, backup exclusions, no AI access tests |
+| P3-01 | open | Local model capability benchmark (parallel) | Android + Apple devices; compare runtime and language quality |
+| P3-02 | open | Evidence packet generation and validation | P1-02, P3-01; claim/citation evaluation and graph fallback |
+| P4-01 | open | Private group auth/RLS/sync | isolation and revocation tests |
+| P4-02 | open | Session curriculum and reminders | P4-01; recurrence and timezone tests |
+| P4-03 | scaffolded | Zoom/YouTube links | P4-01/02 for shared links; native launch, timestamps/archive |
+| P4-04 | open | Inquiries, attributed perspectives, reviews | P4-01; edit history, status and visibility independent |
+| P5-01 | open | Pilot with existing group | rights, accessibility, device tests and feedback |
+| P6-01 | deferred | Upanishads, Vedas, sharing and native meetings | permission and pilot gates |
+
+December 13, 2026 — the clean lockfile install, all six core tests, mobile typecheck, and Expo compatibility check passed. Gradle assembled a signed Android test APK with an embedded JavaScript bundle. The user confirmed all four airplane-mode checks on a Redmi Note 9S (Android 12, MIUI 14) using Satsang 0.1.0 build 1, including reading, reference and concept search, bookmark persistence, and resume after restart.
+
+Next, proceed to P0-05. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.

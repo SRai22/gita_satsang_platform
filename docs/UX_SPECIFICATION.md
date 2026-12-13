@@ -1,0 +1,5 @@
+# UX specification
+
+Five tabs: Home (daily verse, resume, upcoming session, inquiry), Library (chapter -> verse -> source/related), Explore (query -> evidence -> source -> open inquiry), Satsang (schedule, prepare, join Zoom, past recordings, discussions), My Journey (bookmarks, study history, optional memorization, journal). AI embedded at relevant points, not a guru/chat-first experience. Initial theme warm paper and muted accents; design provisional. Keep source text readable and ensure contrast, font scaling, screen reader labels and tablet adaptive layout. No infinite feed or competitive spirituality.
+
+Primary user journeys: new user opens offline reader; returning user resumes last passage; member prepares assigned verses, joins Zoom externally, returns to publish an attributed insight; learner asks a question, sees sources, compares them and optionally submits an inquiry; member finds previous recording by verse and timestamp. Private writing never auto-shares. Clear loading, no-model, no-network, unavailable media, denied access and insufficient evidence states. Prototype screen is not a finalized design.

@@ -1,0 +1,5 @@
+# Media integration
+
+MVP reference providers: Zoom join URL, YouTube recording URL. A session has title, timezone-aware schedule, curriculum, references and optional provider link. MediaReference: provider, authorized URL or video ID, session ID, visibility, timestamp seconds, passage/concept IDs, added-by, source notes. Validate HTTPS and approved provider host/path; no embedded credentials. Use external app opening and accessible fallback; private meeting links visible only to group. Recurrence, reminders, metadata and timestamps not implemented in Phase 0. Prototype supports a single local meeting/video link and validates on launch.
+
+Future: authorized Zoom OAuth meeting creation, recordings import, YouTube metadata/playlist sync under platform terms, transcripts only when rights and consent exist, human-reviewed summaries. Never scrape or download videos. In-app conferencing provider seam (evaluate LiveKit) later; no requirement for real-time interaction now. Media playback requires network and provider availability; store references, not copied video.

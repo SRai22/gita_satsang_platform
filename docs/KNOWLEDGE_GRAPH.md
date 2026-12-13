@@ -1,0 +1,7 @@
+# Knowledge model
+
+Use stable identifiers including corpus and edition/recension: e.g. `gita:traditional:2.47`. Store upstream IDs and edition mapping separately, including the GitaViśva extra 13.1 (chapter 13 numbering offset). Never apply offsets without explicit mapping and tests. A concept can have multiple language labels and distinct tradition-specific senses; don't merge on a string match.
+
+Entities: Corpus, Edition, Passage, Translation, Commentary, Concept, ConceptSense, Relationship, SourceArtifact, Evidence, Session, Inquiry, Contribution, Review, Endorsement, MediaReference, LearningEvent, PackageManifest. Keep private journal out of shared schema. Edge attributes: relation type, source and target IDs, evidence type, source citation, method (curated/heuristic/model candidate), review, version, rights. Community edges use tenant ID and author. Distinguish lexical mentions, textual parallels, attributed interpretation and candidate connections. No transitive philosophical equivalence by default.
+
+SQLite target tables: packages, sources, passages, texts, concepts, labels, edges, passage_fts, local_learning, bookmarks; separate journal database and community cache. Use indexes for adjacency, passage references and tenant-scoped queries. FTS tokenizer evaluation for Devanagari and transliterated search. Graph projection read-only from validated package; render bounded neighborhood with list alternative. Unknown types must be retained conservatively or quarantined rather than silently promoted.

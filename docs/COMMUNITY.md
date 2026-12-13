@@ -1,0 +1,7 @@
+# Community model and governance
+
+Private invite-only groups. Initial roles: learner, facilitator, curator, teacher, admin (permissions configurable; roles overlap). Member perspectives remain attributable and visible to authorized members; factual review, philosophical review and endorsement are separate fields. An open inquiry may be revisited; never force consensus. Keep author, citation, timestamps, revision history, dissent and moderation state. Group-specific policies do not alter scriptural truth.
+
+Target PostgreSQL: communities, memberships, invites, sessions, session_passages, media_refs, inquiries, inquiry_passages, contributions, contribution_revisions, reviews, endorsements, curricula, sync_events. Every tenant-owned record has community_id; foreign keys enforce same-tenant relations. RLS checks active membership for reads and capabilities for writes; service-role keys never in app. Revocation must block remote access; purge local cache on next sync and disclose offline revocation limits. Use client-generated UUIDs, idempotency, optimistic revision checks, server change cursor and tombstones. No last-write-wins for reviewed content. No AI auto-publication.
+
+Optional future sharing: explicit contributor authorization and admin approval, immutable shared snapshot and provenance, audience selection, revocation policy. No automatic cross-group retrieval. No public publishing in MVP. Governance policy choices to validate with group.
