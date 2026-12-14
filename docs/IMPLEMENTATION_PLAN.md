@@ -12,9 +12,9 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P1-01 | done | Normalize corpus and package validation | Three project samples export reproducibly to a validated prototype package. Synthetic records cover chapter 13 numbering, and tests cover duplicate, malformed, and corrupted records. |
 | P1-02 | done | SQLite scripture store and FTS | Validated fixtures imported into a file-backed store. Offline queries, migration, and rollback passed on Node 22.13.0 and 24.18.0 with the locked FTS5 driver. |
 | P1-03 | verified locally | Full reader and accessible related links | The three-verse SQLite preview opens offline on Android. Complete the on-device reader interaction and assistive technology checks. The full reader still needs a cleared 18-chapter corpus and verified edition mappings. |
-| P2-01 | verified locally | Learning activity and bookmarks | My Journey exports versioned bookmark and history JSON and clears reading history with confirmation. SQLite tests verified older records, export scope, and persistence across reset and reopen. The native chooser and reset interaction still need device checks. |
-| P2-02 | verified locally | Daily learning, study journeys, memorization | The three-verse preview follows the local calendar and offers manual Sanskrit recall from Home and Library. Structured study journeys and device checks remain pending. The release corpus depends on P1-03. |
-| P2-03 | open | Isolated private journal | privacy threat model, backup exclusions, no AI access tests |
+| P2-01 | verified locally | Learning activity and bookmarks | My Journey exports versioned bookmark and history JSON and clears reading history with confirmation. SQLite tests checked export scope and persistence. The user reported the Android smoke test passed. Apple device checks remain pending. |
+| P2-02 | verified locally | Daily learning, study journeys, memorization | The three-verse preview offers a local-date daily verse, Sanskrit recall, and a resumable guided study in My Journey. The user reported passing Android smoke tests for all three. Apple device and separate accessibility results remain pending. The release corpus depends on P1-03. |
+| P2-03 | verified locally | Isolated private journal | My Journey supports offline entry creation, editing, and deletion. The user reported passing the Android journal smoke test. Isolation and Android cipher tests passed. Backup and restore, Apple device, and accessibility checks remain pending. |
 | P3-01 | open | Local model capability benchmark (parallel) | Android + Apple devices; compare runtime and language quality |
 | P3-02 | open | Evidence packet generation and validation | P1-02, P3-01; claim/citation evaluation and graph fallback |
 | P4-01 | open | Private group auth/RLS/sync | isolation and revocation tests |
@@ -38,4 +38,14 @@ December 13, 2026 — added the [My Journey activity controls](TESTING.md#my-jou
 
 December 13, 2026 — added [offline verse practice](TESTING.md#daily-verse-and-offline-practice), with hidden Sanskrit on entry and a reveal control using the verse's original attribution. Changed Today's shloka to rotate by local date. All 22 tests and the signed Android build passed.
 
-Next, smoke-test the daily verse, practice, and My Journey controls on Android. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.
+December 13, 2026 — the user reported that all checks passed in the Android phone smoke test for daily verse, offline practice, and My Journey export and reset. This records the functional phone smoke result. Apple device and separate assistive technology results remain pending.
+
+December 13, 2026 — added a [guided study journey](TESTING.md#guided-study-journey) through BG 2.47, BG 2.48, and BG 6.35, with a study question at each step. The app stores the resume point and completion on the device. SQLite tests verified resume and replay across restarts and preserved the saved step after a rejected write.
+
+December 13, 2026 — the user reported that the guided study smoke test passed on Android, including verse navigation, offline resume after closing the app, completion, and replay. Separate accessibility and Apple device results remain pending.
+
+December 13, 2026 — added the [private journal](PRIVACY_SECURITY.md#private-journal) in My Journey, with encrypted native storage and separate keys for Android and Apple devices. The 28 Node tests, two Android JVM cipher tests, and signed Android build passed. The journal smoke test and platform backup checks remain pending on physical devices.
+
+December 13, 2026 — the user reported passing the [Android journal smoke test](TESTING.md#private-journal), covering offline persistence, editing and discarding a draft, learning export isolation, and deletion after restart. Backup and restore, Apple device, and accessibility results remain pending.
+
+Next for the journal, verify backup and restore with a disposable installation and run the Apple device checks. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.

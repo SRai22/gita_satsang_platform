@@ -1,6 +1,6 @@
 # Evaluation and acceptance
 
-Run `npm test` to compile the core packages and run the 22 Node tests. Six engine tests cover reference and concept retrieval, related passages, insufficient evidence, citation allowlists, learning history, and unsafe media URL rejection. Four fixture-package tests cover reproducible builds, chapter 13 mapping, malformed input, and saved package validation. Six scripture SQLite tests cover offline retrieval after reopen, migration, edition isolation, rollback, invalid input, and the reader's repeatable fixture seed, catalog, and related links. Three learning activity tests cover legacy records, export contents, history reset across reopen, and a rejected SQLite deletion. Three daily verse tests cover local midnight, daylight-saving transitions, and rotation. See the [pipeline commands](../pipelines/gitaviswa/README.md#import-and-query-sqlite) for manual build and query checks.
+Run `npm test` to compile the core packages and run the 28 Node tests. Six engine tests cover reference and concept retrieval, related passages, insufficient evidence, citation allowlists, learning history, and unsafe media URL rejection. Four fixture-package tests cover reproducible builds, chapter 13 mapping, malformed input, and saved package validation. Six scripture SQLite tests cover offline retrieval after reopen, migration, edition isolation, rollback, invalid input, and the reader's repeatable fixture seed, catalog, and related links. Six learning tests cover legacy records, export and reset scope, guided verse order, resume and completion, and rejected SQLite writes. Three daily verse tests cover local midnight, daylight-saving transitions, and rotation. Three private journal tests cover entry changes, storage failure, and isolation from the learning export and evidence packet. See the [pipeline commands](../pipelines/gitaviswa/README.md#import-and-query-sqlite) for manual build and query checks.
 
 ## Mobile SQLite reader smoke test
 
@@ -24,6 +24,23 @@ Use disposable study activity for the reset check. Install the Android test buil
 2. Tap **Reveal Sanskrit** and compare the text and attribution to the Library entry. **Hide Sanskrit** should remove the text from the screen and accessibility tree. **Back to verse**, or Android's system Back gesture, should return to the same Library entry.
 3. From the Library entry, tap **Practice from memory**. The Sanskrit should start hidden again. Exit, then check that My Journey has a single recent entry for that passage and keeps the existing bookmark state.
 4. Check that the daily citation stays the same across app restarts on the same date. At local midnight, check that the open Home screen advances one verse. On another date change, return from the background and verify the Home citation refreshes. Check reveal and return with TalkBack and VoiceOver.
+
+## Guided study journey
+
+1. Install the Android test APK as an update, then turn on airplane mode and turn off Wi-Fi. Open **My Journey → Start guided study**. Check BG 2.47, separate Sanskrit and study gloss attribution, and a study question.
+2. Tap **Next verse** to open BG 2.48, then **Previous verse** to return to BG 2.47. Move to BG 2.48 again. Use **Back to My Journey** or Android Back, then fully close the app and reopen it offline. **Resume guided study** should open BG 2.48 and its question.
+3. Advance to BG 6.35 and tap **Finish journey**. After restarting, **Review guided study** should open the completion view. **Study again** should return to BG 2.47.
+4. Check the verse headings and the navigation controls with a screen reader. Verify existing bookmarks and the reading history list after returning to My Journey.
+
+## Private journal
+
+1. Install a native Android test APK, then work in airplane mode with Wi-Fi off. Open **My Journey → Open journal** and save a disposable entry such as `Smoke journal example`. Fully close and reopen the app and check that the entry is present.
+2. Open the entry, edit it, and save. Reopen it and check the new text. Make another edit, tap **Back to entries**, and tap **Keep editing**. Check that the draft is still present. Tap **Back to entries → Discard draft** and reopen the entry to verify the last saved text.
+3. Use **Export learning activity** in My Journey. Check the JSON for its bookmark and reading history fields and search for `Smoke journal example`. The journal text should be absent.
+4. Reopen the disposable entry and tap **Delete entry → Cancel**. Verify the entry is still there, then confirm deletion. After a restart, check that the disposable entry is absent and that other entries can still be opened.
+5. Before pilot release, run this flow on iPhone and iPad too. In a disposable installation, verify that the journal is in the platform's excluded backup location and that journal data does not transfer through a backup restore. See the [journal threat model](PRIVACY_SECURITY.md#private-journal).
+
+From `apps/mobile/android`, run `./gradlew :private-journal:testReleaseUnitTest` to test the cipher with fresh IVs, Unicode, a wrong key, truncation, and altered ciphertext.
 
 ## Pilot gates
 

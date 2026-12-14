@@ -5,8 +5,13 @@ import Storage from 'expo-sqlite/kv-store';
 import {
   clearReadingHistory, exportLearningActivity, passageForLocalDay, readLearningActivity, recordPassage, toggleBookmark,
 } from '../../packages/learning-engine/src';
+import {
+  guidedStudy, readStudyJourneyPosition, resolveStudyJourney, saveStudyJourneyPosition,
+  type StudyJourneyPosition, type StudyJourneyStep,
+} from '../../packages/learning-engine/src/guided-study';
 import { validateMediaUrl } from '../../packages/media-engine/src';
 import type { Passage } from '../../packages/shared-types/src';
+import PrivateJournal from './PrivateJournal';
 import { removeCachedLearningExport, shareLearningActivity } from './learning-export';
 import { openScriptureReader, type ScriptureReader } from './scripture';
 
@@ -40,9 +45,15 @@ function SanskritText({ passage }: { passage: Passage }) {
   </>;
 }
 
-function VersePractice({ passage, onExit }: { passage: Passage; onExit: () => void }) {
-  const [revealed, setRevealed] = useState(false);
+function StudyGloss({ passage }: { passage: Passage }) {
+  return <>
+    <Text accessibilityRole="header" style={s.heading}>Study gloss</Text>
+    <Text style={s.body}>{passage.gloss}</Text>
+    <Text style={s.muted}>{passage.glossProvenance.source} · {passage.glossProvenance.version}</Text>
+  </>;
+}
 
+function useAndroidBack(onExit: () => void) {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       onExit();
@@ -50,12 +61,48 @@ function VersePractice({ passage, onExit }: { passage: Passage; onExit: () => vo
     });
     return () => back.remove();
   }, [onExit]);
+}
+
+function VersePractice({ passage, onExit }: { passage: Passage; onExit: () => void }) {
+  const [revealed, setRevealed] = useState(false);
+  useAndroidBack(onExit);
 
   return <Tile title={`Practice ${passage.citation}`}>
     <Text style={s.body}>Try reciting the Sanskrit from memory.</Text>
     <Button label={revealed ? 'Hide Sanskrit' : 'Reveal Sanskrit'} onPress={() => setRevealed((visible) => !visible)} />
     {revealed && <SanskritText passage={passage} />}
     <Button label="Back to verse" onPress={onExit} />
+  </Tile>;
+}
+
+function GuidedStudy({ steps, position, onMove, onExit }: {
+  steps: readonly StudyJourneyStep<Passage>[];
+  position: StudyJourneyPosition;
+  onMove: (position: StudyJourneyPosition) => void;
+  onExit: () => void;
+}) {
+  useAndroidBack(onExit);
+
+  if (position === 'completed') {
+    return <Tile title="Journey complete">
+      <Text style={s.body}>You reached the end of {guidedStudy.title}.</Text>
+      <Button label="Study again" onPress={() => onMove(guidedStudy.steps[0].passageId)} />
+      <Button label="Back to My Journey" onPress={onExit} />
+    </Tile>;
+  }
+
+  const index = steps.findIndex((step) => step.passageId === position);
+  const step = steps[index];
+  const previous = steps[index - 1];
+  const next = steps[index + 1];
+  return <Tile title={`Verse ${index + 1} of ${steps.length} · ${step.passage.citation}`}>
+    <SanskritText passage={step.passage} />
+    <StudyGloss passage={step.passage} />
+    <Text accessibilityRole="header" style={s.heading}>Study question</Text>
+    <Text style={s.body}>{step.question}</Text>
+    <Button label={next ? 'Next verse' : 'Finish journey'} onPress={() => onMove(next?.passageId ?? 'completed')} />
+    {previous && <Button label="Previous verse" onPress={() => onMove(previous.passageId)} />}
+    <Button label="Back to My Journey" onPress={onExit} />
   </Tile>;
 }
 
@@ -84,6 +131,9 @@ function Workspace() {
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
   const [history, setHistory] = useState<string[]>([]);
+  const [journeyPosition, setJourneyPosition] = useState<StudyJourneyPosition | null>(null);
+  const [journeyOpen, setJourneyOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -103,6 +153,7 @@ function Workspace() {
         const activity = readLearningActivity(Storage);
         setSaved(activity.bookmarks);
         setHistory(activity.readingHistory);
+        setJourneyPosition(readStudyJourneyPosition(Storage));
         setZoom(meeting ?? '');
         setYoutube(recording ?? '');
         setReady(true);
@@ -136,8 +187,12 @@ function Workspace() {
 
   const reader = readerState.status === 'ready' ? readerState.reader : undefined;
   const byId = useMemo(() => new Map(reader?.passages.map((passage) => [passage.id, passage])), [reader]);
+  const journeySteps = useMemo(() => resolveStudyJourney(byId), [byId]);
   const current = selected ? byId.get(selected.id) : undefined;
-  const contentKey = tab === 'Library' && selected ? `Library:${selected.id}:${selected.mode}` : tab;
+  const activeJourneyPosition = tab === 'My Journey' && journeyOpen ? journeyPosition : null;
+  let contentKey: string = tab;
+  if (tab === 'Library' && selected) contentKey = `Library:${selected.id}:${selected.mode}`;
+  if (activeJourneyPosition && journeySteps) contentKey = `Guided study:${activeJourneyPosition}`;
   const results = useMemo(() => {
     if (!reader || !query.trim()) return undefined;
     try {
@@ -174,6 +229,27 @@ function Workspace() {
       setSaved(toggleBookmark(Storage, id));
     } catch {
       setStorageError(true);
+    }
+  }
+
+  function openGuidedStudy() {
+    try {
+      const savedPosition = readStudyJourneyPosition(Storage);
+      const position = savedPosition ?? guidedStudy.steps[0].passageId;
+      if (savedPosition === null) saveStudyJourneyPosition(Storage, position);
+      setJourneyPosition(position);
+      setJourneyOpen(true);
+    } catch {
+      Alert.alert('Could not open the study journey', 'Try opening the journey again.');
+    }
+  }
+
+  function moveGuidedStudy(position: StudyJourneyPosition) {
+    try {
+      saveStudyJourneyPosition(Storage, position);
+      setJourneyPosition(position);
+    } catch {
+      Alert.alert('Could not save your place', 'Try again.');
     }
   }
 
@@ -259,8 +335,28 @@ function Workspace() {
       </>;
     }
     if (tab === 'My Journey') {
+      if (activeJourneyPosition && journeySteps) {
+        return <GuidedStudy
+          steps={journeySteps}
+          position={activeJourneyPosition}
+          onMove={moveGuidedStudy}
+          onExit={() => setJourneyOpen(false)}
+        />;
+      }
+      const journeyAction = journeyPosition === 'completed' ? 'Review guided study'
+        : journeyPosition ? 'Resume guided study' : 'Start guided study';
       return <>
+        <Tile title="Private journal">
+          <Button label="Open journal" onPress={() => setJournalOpen(true)} />
+        </Tile>
         {reader ? <>
+          <Tile title="Guided study">
+            <Text style={s.heading}>{guidedStudy.title}</Text>
+            {journeySteps ? <>
+              <Text style={s.body}>Read three sample verses with a study question for each.</Text>
+              <Button label={journeyAction} onPress={openGuidedStudy} />
+            </> : <Text style={s.body}>The verses for this study journey are unavailable.</Text>}
+          </Tile>
           <Tile title="Bookmarks">{renderStoredPassages(saved, 'No bookmarks yet.')}</Tile>
           <Tile title="Recently explored">{renderStoredPassages(history, 'No verses explored yet.')}</Tile>
         </> : <Text style={s.muted}>{readerState.status === 'loading' ? 'Opening the scripture library…' : 'Verse details are unavailable.'}</Text>}
@@ -321,9 +417,7 @@ function Workspace() {
         return <Tile title={current.citation}>
           <Button label="All sample verses" onPress={() => setSelected(null)} />
           <SanskritText passage={current} />
-          <Text accessibilityRole="header" style={s.heading}>Study gloss</Text>
-          <Text style={s.body}>{current.gloss}</Text>
-          <Text style={s.muted}>{current.glossProvenance.source} · {current.glossProvenance.version}</Text>
+          <StudyGloss passage={current} />
           <Button label={saved.includes(current.id) ? 'Remove bookmark' : 'Bookmark verse'} onPress={() => toggle(current.id)} />
           <Button label="Practice from memory" onPress={() => setSelected({ id: current.id, mode: 'practice' })} />
           <Text accessibilityRole="header" style={s.heading}>Related passages</Text>
@@ -356,10 +450,15 @@ function Workspace() {
     </ScrollView>
     <View style={s.nav}>
       {tabs.map((item) => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }}
-        onPress={() => { setTab(item); if (item === 'Library') setSelected(null); }} style={[s.navItem, tab === item && s.active]}>
+        onPress={() => {
+          setTab(item);
+          setJourneyOpen(false);
+          if (item === 'Library') setSelected(null);
+        }} style={[s.navItem, tab === item && s.active]}>
         <Text style={s.navText}>{item}</Text>
       </Pressable>)}
     </View>
+    {journalOpen && <PrivateJournal onClose={() => setJournalOpen(false)} />}
   </SafeAreaView>;
 }
 

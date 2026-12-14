@@ -4,7 +4,7 @@ Private-by-default, offline-first, inquiry-centered learning and Satsang communi
 
 ## Status: Phase 0 starter, not a release
 
-The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Today's shloka follows the device's calendar. Home and Library offer offline recall practice that lets users reveal the Sanskrit when ready. In My Journey, users can export bookmarks and study history as JSON through the system chooser or clear reading history while keeping bookmarks. Content review and redistribution clearance remain release gates.
+The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Today's shloka follows the device's calendar. Home and Library offer offline recall practice that lets users reveal the Sanskrit when ready. My Journey offers a three-verse guided study, a private journal with encrypted on-device entries, and controls to export bookmarks and study history or clear reading history. Content review and redistribution clearance remain release gates.
 
 ## Start locally
 
@@ -21,7 +21,7 @@ npx expo install --check
 npx expo start --android
 ```
 
-Use a compatible Expo Go version or a development build. Expo Prebuild generates the Git-ignored native project directories from the app configuration. If `expo install --check` reports a mismatch, review and align using `npx expo install --fix`, then rerun tests. On macOS `npm run ios` from the root launches the iOS workflow.
+Use a compatible Expo Go version or a development build. The private journal requires a development or release build with its local native module. Expo Prebuild generates the Git-ignored native project directories from the app configuration. If `expo install --check` reports a mismatch, review and align using `npx expo install --fix`, then rerun tests. On macOS `npm run ios` from the root launches the iOS workflow.
 
 ## Build an Android APK for device testing
 
@@ -42,7 +42,8 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `apps/mobile`: Expo app, SQLite reader adapter, and local learning activity storage.
 - `packages/shared-types`: initial domain contracts.
 - `packages/knowledge-engine`: fixture corpus, deterministic lookup, citation checks, and the SQLite schema and search store.
-- `packages/learning-engine`: local bookmarks, reading history, and the learning activity export format.
+- `packages/learning-engine`: local bookmarks, reading history, guided study progress, and the learning activity export format.
+- `packages/journal-engine`: private entry validation and editing. The native storage module is in `apps/mobile/modules/private-journal`.
 - `packages/media-engine`: meeting/video URL validation.
 - `pipelines/gitaviswa`: pinned source inventory, offline fixture builder, package validation, and SQLite import and query commands.
 - `backend/supabase`: planned backend design; no deployed service.
@@ -50,4 +51,4 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [device checks](docs/TESTING.md#daily-verse-and-offline-practice) cover the new daily verse and practice flow. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [private journal smoke test](docs/TESTING.md#private-journal) covers offline saving, editing, deletion, and export isolation. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).

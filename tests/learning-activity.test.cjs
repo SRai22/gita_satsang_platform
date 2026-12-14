@@ -7,6 +7,10 @@ const Database = require('better-sqlite3');
 const {
   clearReadingHistory, exportLearningActivity, readLearningActivity, recordPassage, toggleBookmark,
 } = require('../.build/learning-engine/src');
+const {
+  readStudyJourneyPosition, resolveStudyJourney, saveStudyJourneyPosition,
+} = require('../.build/learning-engine/src/guided-study');
+const { passages } = require('../.build/knowledge-engine/src');
 
 const action = 'gita:traditional:2.47';
 const equanimity = 'gita:traditional:2.48';
@@ -37,6 +41,7 @@ test('exports older bookmark and history records in order without exporting othe
   storage.setItemSync('zoom', 'https://zoom.us/j/123?pwd=fixture');
   storage.setItemSync('youtube', 'https://www.youtube.com/watch?v=fixture');
   storage.setItemSync('journal', 'private fixture');
+  saveStudyJourneyPosition(storage, practice);
 
   assert.deepEqual(JSON.parse(exportLearningActivity(storage)), {
     format: 'satsang-learning-activity',
@@ -60,6 +65,7 @@ test('clears history across database reopen and preserves bookmarks and media', 
     toggleBookmark(original, action);
     original.setItemSync('zoom', 'https://zoom.us/j/123?pwd=fixture');
     recordPassage(original, practice);
+    saveStudyJourneyPosition(original, equanimity);
     clearReadingHistory(original);
     clearReadingHistory(original);
   } finally {
@@ -70,6 +76,7 @@ test('clears history across database reopen and preserves bookmarks and media', 
   try {
     assert.deepEqual(readLearningActivity(reopened), { bookmarks: [action], readingHistory: [] });
     assert.equal(reopened.getItemSync('zoom'), 'https://zoom.us/j/123?pwd=fixture');
+    assert.equal(readStudyJourneyPosition(reopened), equanimity);
     assert.deepEqual(recordPassage(reopened, equanimity), [equanimity]);
   } finally {
     reopened.close();
@@ -89,6 +96,70 @@ test('retains the existing history if SQLite rejects its deletion', (t) => {
   try {
     assert.throws(() => clearReadingHistory(readonly), { code: 'SQLITE_READONLY' });
     assert.deepEqual(readLearningActivity(readonly).readingHistory, [practice]);
+  } finally {
+    readonly.close();
+  }
+});
+
+test('pairs the guided questions with the three attributed sample verses in order', () => {
+  const catalog = new Map(passages.map((passage) => [passage.id, passage]));
+  const steps = resolveStudyJourney(catalog);
+  assert.deepEqual(steps.map((step) => step.passage.citation), ['BG 2.47', 'BG 2.48', 'BG 6.35']);
+  assert.deepEqual(steps.map((step) => step.passage), passages);
+  assert.ok(steps.every((step) => step.question.endsWith('?')));
+
+  // A verse from another edition does not fill a missing step.
+  const verse = catalog.get(equanimity);
+  catalog.delete(equanimity);
+  catalog.set('gita:other:2.48', { ...verse, id: 'gita:other:2.48' });
+  assert.equal(resolveStudyJourney(catalog), undefined);
+});
+
+test('resumes exactly where the learner left off and saves completion and replay', (t) => {
+  const path = temporaryStoragePath(t);
+  const firstSession = openStorage(path);
+  try {
+    assert.equal(readStudyJourneyPosition(firstSession), null);
+    saveStudyJourneyPosition(firstSession, action);
+    saveStudyJourneyPosition(firstSession, equanimity);
+    saveStudyJourneyPosition(firstSession, practice);
+    saveStudyJourneyPosition(firstSession, equanimity);
+  } finally {
+    firstSession.close();
+  }
+
+  const resumed = openStorage(path);
+  try {
+    assert.equal(readStudyJourneyPosition(resumed), equanimity);
+    saveStudyJourneyPosition(resumed, practice);
+    saveStudyJourneyPosition(resumed, 'completed');
+  } finally {
+    resumed.close();
+  }
+
+  const review = openStorage(path);
+  try {
+    assert.equal(readStudyJourneyPosition(review), 'completed');
+    saveStudyJourneyPosition(review, action);
+    assert.equal(readStudyJourneyPosition(review), action);
+  } finally {
+    review.close();
+  }
+});
+
+test('keeps the saved journey step if SQLite rejects the next step', (t) => {
+  const path = temporaryStoragePath(t);
+  const original = openStorage(path);
+  try {
+    saveStudyJourneyPosition(original, equanimity);
+  } finally {
+    original.close();
+  }
+
+  const readonly = openStorage(path, { readonly: true });
+  try {
+    assert.throws(() => saveStudyJourneyPosition(readonly, practice), { code: 'SQLITE_READONLY' });
+    assert.equal(readStudyJourneyPosition(readonly), equanimity);
   } finally {
     readonly.close();
   }
