@@ -41,12 +41,12 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 ## Repository map
 - `apps/mobile`: Expo app scaffold and local persistence adapter.
 - `packages/shared-types`: initial domain contracts.
-- `packages/knowledge-engine`: small fixture corpus, deterministic lookup, related passages and citation checks.
+- `packages/knowledge-engine`: fixture corpus, deterministic lookup, citation checks, and the SQLite schema and search store.
 - `packages/media-engine`: meeting/video URL validation.
-- `pipelines/gitaviswa`: upstream ingestion plan; no dataset bundled.
+- `pipelines/gitaviswa`: pinned source inventory, offline fixture builder, package validation, and SQLite import and query commands.
 - `backend/supabase`: planned backend design; no deployed service.
 - `docs`: product and engineering specification; `AGENTS.md`: coding-agent rules.
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read AGENTS.md and docs/IMPLEMENTATION_PLAN.md. Pin the upstream GitaViśva revision, inspect its schema, and inventory redistribution rights. Implement a normalized fixture-to-SQLite ingest with edition-aware IDs before importing any cleared full corpus. Local AI remains optional for scripture and Satsang flows.
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). Connect the mobile reader to the verified SQLite store and validate it on a device. The [GitaViśva pipeline](pipelines/gitaviswa/README.md) documents how to build and query the prototype database and which rights must be verified for a full-corpus import.

@@ -8,9 +8,9 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P0-02 | verified locally | Expo workspace and five tabs | Mobile typecheck and physical Android reader smoke test passed. iPhone and iPad installation and smoke testing remain pending. |
 | P0-03 | done | Deterministic fixture retrieval and URL validation | Six core tests pass |
 | P0-04 | verified locally | Dependency lock and SDK/runtime decision | The root lockfile covers the workspace manifests. `npm ci` and Expo compatibility check passed with Expo 54.0.38, React Native 0.81.5, and Node 24.18.0. Production SDK assessment remains pending. |
-| P0-05 | open | GitaViśva schema/rights inventory | Pin commit, map numbering, source rights manifest and clearance |
-| P1-01 | open | Normalize corpus and package validation | P0-05; reproducible validated fixture import |
-| P1-02 | open | SQLite scripture store and FTS | P1-01; offline exact and concept retrieval, migration tests |
+| P0-05 | verified locally | GitaViśva schema/rights inventory | Pinned revision, candidate schemas, and chapter 13 anchors verified. Field-level inventory recorded. Redistribution clearance remains pending. |
+| P1-01 | done | Normalize corpus and package validation | Three project samples export reproducibly to a validated prototype package. Synthetic records cover chapter 13 numbering, and tests cover duplicate, malformed, and corrupted records. |
+| P1-02 | done | SQLite scripture store and FTS | Validated fixtures imported into a file-backed store. Offline queries, migration, and rollback passed on Node 22.13.0 and 24.18.0 with the locked FTS5 driver. |
 | P1-03 | open | Full reader and accessible related links | P1-02; cleared 18-chapter corpus, edition mapping |
 | P2-01 | scaffolded | Learning activity and bookmarks | Physical Android bookmark and resume persistence passed after offline restart. Reset and export controls remain pending. |
 | P2-02 | open | Daily learning, study journeys, memorization | P1-03; no spiritual ranking |
@@ -26,4 +26,10 @@ Status legend — scaffolded: source exists and native verification is pending. 
 
 December 13, 2026 — the clean lockfile install, all six core tests, mobile typecheck, and Expo compatibility check passed. Gradle assembled a signed Android test APK with an embedded JavaScript bundle. The user confirmed all four airplane-mode checks on a Redmi Note 9S (Android 12, MIUI 14) using Satsang 0.1.0 build 1, including reading, reference and concept search, bookmark persistence, and resume after restart.
 
-Next, proceed to P0-05. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.
+December 13, 2026 — pinned and reviewed the GitaViśva snapshot. The artifact fingerprints, schema findings, numbering crosswalk, and rights review are in the [pipeline inventory](../pipelines/gitaviswa/README.md).
+
+December 13, 2026 — validated the deterministic fixture package at `.build/fixtures/gita.package.json`. All ten automated tests and the mobile typecheck passed.
+
+December 13, 2026 — built the schema version 2 fixture database at `.build/fixtures/gita.sqlite`. Verified offline exact and full-text retrieval, migration backfill, and atomic replacement of one edition at a time.
+
+Next, connect the mobile reader to the fixture database in P1-03 and verify the device flow. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.

@@ -1,6 +1,6 @@
 # Upstream knowledge providers and rights
 
-1. GitaViśva: https://github.com/HimanshuMohanty-Git24/gitaviswa — README reports 701 passages, 857 nodes and 5,350 relationships, 20 commentaries; code MIT; source content has separate rights. Candidate input `public/data/gita-graph.json`, `gita-verses.json`, `commentary/`. Pin exact commit, inspect schema and licenses first. Preserve 700 traditional verses plus optional 13.1 variant; verify references against Sanskrit anchors.
+1. GitaViśva — The selected snapshot is commit `08eaa0de97aaec4c6a340bfafbcb7bc11018cf63`. The source inventory covers the candidate verse, graph and commentary artifacts, the 701-to-700 verse crosswalk, and outstanding release rights. Begin with project-owned and synthetic fixtures. [GitaViśva source inventory](../pipelines/gitaviswa/README.md)
 2. UpaSārathi: https://github.com/HimanshuMohanty-Git24/upasarathi — README reports 13 principal Upanishads, 1,693 passages plus 13 śānti mantras, 1,998 nodes and 12,252 links. MIT code, separate translation/commentary rights. Future adapter and alignment evaluation ideas.
 3. VedAnvaya: https://github.com/HimanshuMohanty-Git24/VedAnvaya — README reports 20,210 mantras, 165,737 nodes and 510,905 relations for specified partial Saṃhitā recensions. PolyForm Noncommercial 1.0.0, not OSI open source; commercial use requires separate permission. Respect evidence tiers, source-specific artifact rights and published scope. Future adapter only.
 

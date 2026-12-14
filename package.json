@@ -1,1 +1,27 @@
-{"name":"gita-satsang-platform","version":"0.1.0","private":true,"workspaces":["apps/*","packages/*"],"scripts":{"test":"tsc -p tsconfig.core.json && node --test tests/*.test.cjs","start":"npm run start -w @satsang/mobile","android":"npm run android -w @satsang/mobile","ios":"npm run ios -w @satsang/mobile","typecheck:mobile":"npm run typecheck -w @satsang/mobile"},"devDependencies":{"typescript":"~5.9.2"},"engines":{"node":">=22.13"}}
+{
+  "name": "gita-satsang-platform",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "tsc -p tsconfig.core.json && node --test tests/*.test.cjs",
+    "start": "npm run start -w @satsang/mobile",
+    "android": "npm run android -w @satsang/mobile",
+    "ios": "npm run ios -w @satsang/mobile",
+    "typecheck:mobile": "npm run typecheck -w @satsang/mobile",
+    "data:fixtures": "tsc -p tsconfig.core.json && node pipelines/gitaviswa/package-fixtures.cjs build",
+    "data:fixtures:check": "node pipelines/gitaviswa/package-fixtures.cjs check",
+    "data:sqlite": "node pipelines/gitaviswa/sqlite-fixtures.cjs import",
+    "data:sqlite:search": "node pipelines/gitaviswa/sqlite-fixtures.cjs search"
+  },
+  "devDependencies": {
+    "better-sqlite3": "12.11.1",
+    "typescript": "~5.9.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
