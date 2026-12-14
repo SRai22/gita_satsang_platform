@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Alert, AppState, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Storage from 'expo-sqlite/kv-store';
 import {
-  clearReadingHistory, exportLearningActivity, readLearningActivity, recordPassage, toggleBookmark,
+  clearReadingHistory, exportLearningActivity, passageForLocalDay, readLearningActivity, recordPassage, toggleBookmark,
 } from '../../packages/learning-engine/src';
 import { validateMediaUrl } from '../../packages/media-engine/src';
 import type { Passage } from '../../packages/shared-types/src';
@@ -13,6 +13,7 @@ import { openScriptureReader, type ScriptureReader } from './scripture';
 const tabs = ['Home', 'Library', 'Explore', 'Satsang', 'My Journey'] as const;
 type Tab = typeof tabs[number];
 type ReaderState = { status: 'loading' | 'error' } | { status: 'ready'; reader: ScriptureReader };
+type PassageView = { id: string; mode: 'reading' | 'practice' };
 
 function Button({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -32,9 +33,54 @@ function Tile({ title, children }: { title: string; children: React.ReactNode })
   return <View style={s.tile}><Text accessibilityRole="header" style={s.heading}>{title}</Text>{children}</View>;
 }
 
+function SanskritText({ passage }: { passage: Passage }) {
+  return <>
+    <Text style={s.sanskrit}>{passage.sanskrit}</Text>
+    <Text style={s.muted}>Sanskrit source · {passage.provenance.source} · {passage.provenance.version}</Text>
+  </>;
+}
+
+function VersePractice({ passage, onExit }: { passage: Passage; onExit: () => void }) {
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      onExit();
+      return true;
+    });
+    return () => back.remove();
+  }, [onExit]);
+
+  return <Tile title={`Practice ${passage.citation}`}>
+    <Text style={s.body}>Try reciting the Sanskrit from memory.</Text>
+    <Button label={revealed ? 'Hide Sanskrit' : 'Reveal Sanskrit'} onPress={() => setRevealed((visible) => !visible)} />
+    {revealed && <SanskritText passage={passage} />}
+    <Button label="Back to verse" onPress={onExit} />
+  </Tile>;
+}
+
+function useStudyDate() {
+  const [date, setDate] = useState(() => new Date());
+
+  useEffect(() => {
+    const nextMidnight = new Date(date);
+    nextMidnight.setHours(24, 0, 0, 0);
+    const timer = setTimeout(() => setDate(new Date()), Math.max(0, nextMidnight.getTime() - Date.now()));
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setDate(new Date());
+    });
+    return () => {
+      clearTimeout(timer);
+      appState.remove();
+    };
+  }, [date]);
+
+  return date;
+}
+
 function Workspace() {
   const [tab, setTab] = useState<Tab>('Home');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PassageView | null>(null);
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
   const [history, setHistory] = useState<string[]>([]);
@@ -46,6 +92,7 @@ function Workspace() {
   const [youtube, setYoutube] = useState('');
   const [readerState, setReaderState] = useState<ReaderState>({ status: 'loading' });
   const [readerAttempt, setReaderAttempt] = useState(0);
+  const studyDate = useStudyDate();
   const { width } = useWindowDimensions();
 
   useEffect(() => {
@@ -89,7 +136,8 @@ function Workspace() {
 
   const reader = readerState.status === 'ready' ? readerState.reader : undefined;
   const byId = useMemo(() => new Map(reader?.passages.map((passage) => [passage.id, passage])), [reader]);
-  const current = selected ? byId.get(selected) : undefined;
+  const current = selected ? byId.get(selected.id) : undefined;
+  const contentKey = tab === 'Library' && selected ? `Library:${selected.id}:${selected.mode}` : tab;
   const results = useMemo(() => {
     if (!reader || !query.trim()) return undefined;
     try {
@@ -111,8 +159,8 @@ function Workspace() {
     if (!storageError) Storage.setItem(key, value).catch(() => setStorageError(true));
   }
 
-  function open(passage: Passage) {
-    setSelected(passage.id);
+  function open(passage: Passage, mode: PassageView['mode'] = 'reading') {
+    setSelected({ id: passage.id, mode });
     setTab('Library');
     try {
       setHistory(recordPassage(Storage, passage.id));
@@ -237,13 +285,14 @@ function Workspace() {
     switch (tab) {
       case 'Home': {
         const first = reader.passages[0];
-        const daily = reader.passages[Math.floor(Date.now() / 86400000) % reader.passages.length];
+        const daily = passageForLocalDay(reader.passages, studyDate);
         const last = byId.get(history[0]);
         return <>
-          <Tile title="Today's shloka">
+          {daily && <Tile title="Today's shloka">
             <Text style={s.sanskrit}>{daily.sanskrit}</Text><Text style={s.body}>{daily.gloss}</Text>
             <Button label={`Explore ${daily.citation}`} onPress={() => open(daily)} />
-          </Tile>
+            <Button label={`Practice ${daily.citation}`} onPress={() => open(daily, 'practice')} />
+          </Tile>}
           <Tile title="Continue learning">
             {last ? passageButton(last) : <Button label={`Start with ${first.citation}`} onPress={() => open(first)} />}
           </Tile>
@@ -263,14 +312,20 @@ function Workspace() {
             {reader.passages.filter((passage) => passage.chapter === chapter).map((passage) => passageButton(passage))}
           </Tile>);
         }
+        if (selected?.mode === 'practice') {
+          return <VersePractice
+            passage={current}
+            onExit={() => setSelected({ id: current.id, mode: 'reading' })}
+          />;
+        }
         return <Tile title={current.citation}>
           <Button label="All sample verses" onPress={() => setSelected(null)} />
-          <Text style={s.sanskrit}>{current.sanskrit}</Text>
-          <Text style={s.muted}>Sanskrit source · {current.provenance.source} · {current.provenance.version}</Text>
+          <SanskritText passage={current} />
           <Text accessibilityRole="header" style={s.heading}>Study gloss</Text>
           <Text style={s.body}>{current.gloss}</Text>
           <Text style={s.muted}>{current.glossProvenance.source} · {current.glossProvenance.version}</Text>
           <Button label={saved.includes(current.id) ? 'Remove bookmark' : 'Bookmark verse'} onPress={() => toggle(current.id)} />
+          <Button label="Practice from memory" onPress={() => setSelected({ id: current.id, mode: 'practice' })} />
           <Text accessibilityRole="header" style={s.heading}>Related passages</Text>
           {related === null ? <Text accessibilityRole="alert" style={s.body}>Related passages are unavailable.</Text>
             : related.length ? related.map((passage) => passageButton(passage, `Open related verse ${passage.citation}`))
@@ -295,7 +350,7 @@ function Workspace() {
       <Text accessibilityRole="header" style={s.title}>{tab === 'Home' ? 'Namaste' : tab}</Text>
       <Text style={s.muted}>{reader ? `Prototype · ${reader.passages.length} sample verses · local data only` : 'Prototype · local data only'}</Text>
     </View>
-    <ScrollView contentContainerStyle={[s.content, { maxWidth: width > 750 ? 900 : undefined, alignSelf: width > 750 ? 'center' : undefined, width: '100%' }]} keyboardShouldPersistTaps="handled">
+    <ScrollView key={contentKey} contentContainerStyle={[s.content, { maxWidth: width > 750 ? 900 : undefined, alignSelf: width > 750 ? 'center' : undefined, width: '100%' }]} keyboardShouldPersistTaps="handled">
       {storageError && <Text accessibilityRole="alert" style={s.muted}>Local storage unavailable. Changes may not survive closing the app.</Text>}
       {renderContent()}
     </ScrollView>

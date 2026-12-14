@@ -13,7 +13,7 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P1-02 | done | SQLite scripture store and FTS | Validated fixtures imported into a file-backed store. Offline queries, migration, and rollback passed on Node 22.13.0 and 24.18.0 with the locked FTS5 driver. |
 | P1-03 | verified locally | Full reader and accessible related links | The three-verse SQLite preview opens offline on Android. Complete the on-device reader interaction and assistive technology checks. The full reader still needs a cleared 18-chapter corpus and verified edition mappings. |
 | P2-01 | verified locally | Learning activity and bookmarks | My Journey exports versioned bookmark and history JSON and clears reading history with confirmation. SQLite tests verified older records, export scope, and persistence across reset and reopen. The native chooser and reset interaction still need device checks. |
-| P2-02 | open | Daily learning, study journeys, memorization | P1-03; no spiritual ranking |
+| P2-02 | verified locally | Daily learning, study journeys, memorization | The three-verse preview follows the local calendar and offers manual Sanskrit recall from Home and Library. Structured study journeys and device checks remain pending. The release corpus depends on P1-03. |
 | P2-03 | open | Isolated private journal | privacy threat model, backup exclusions, no AI access tests |
 | P3-01 | open | Local model capability benchmark (parallel) | Android + Apple devices; compare runtime and language quality |
 | P3-02 | open | Evidence packet generation and validation | P1-02, P3-01; claim/citation evaluation and graph fallback |
@@ -36,4 +36,6 @@ December 13, 2026 — the mobile app now seeds its own SQLite database with the 
 
 December 13, 2026 — added the [My Journey activity controls](TESTING.md#my-journey-activity-controls). The JSON export contains the stored bookmark and reading history passage IDs. Clearing reading history resets Continue learning and keeps bookmarks. All 19 tests passed.
 
-Next, smoke-test the My Journey controls on Android and finish the reader checks. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.
+December 13, 2026 — added [offline verse practice](TESTING.md#daily-verse-and-offline-practice), with hidden Sanskrit on entry and a reveal control using the verse's original attribution. Changed Today's shloka to rotate by local date. All 22 tests and the signed Android build passed.
+
+Next, smoke-test the daily verse, practice, and My Journey controls on Android. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.

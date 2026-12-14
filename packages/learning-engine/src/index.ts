@@ -50,3 +50,12 @@ export function exportLearningActivity(storage: ActivityStorage) {
     ...readLearningActivity(storage),
   }, null, 2)}\n`;
 }
+
+export function passageForLocalDay<T>(passages: readonly T[], date: Date): T | undefined {
+  // Project local wall time onto UTC so the index follows dates across daylight-saving changes.
+  const localTime = date.getTime() - date.getTimezoneOffset() * 60_000;
+  const day = Math.floor(localTime / 86_400_000);
+  if (!passages.length || !Number.isFinite(day)) return undefined;
+  const index = ((day % passages.length) + passages.length) % passages.length;
+  return passages[index];
+}

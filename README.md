@@ -4,7 +4,7 @@ Private-by-default, offline-first, inquiry-centered learning and Satsang communi
 
 ## Status: Phase 0 starter, not a release
 
-The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. In My Journey, users can export bookmarks and study history as JSON through the system chooser or clear reading history while keeping bookmarks. The prototype also accepts user-entered Zoom and YouTube links. Content review and redistribution clearance remain release gates.
+The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Today's shloka follows the device's calendar. Home and Library offer offline recall practice that lets users reveal the Sanskrit when ready. In My Journey, users can export bookmarks and study history as JSON through the system chooser or clear reading history while keeping bookmarks. Content review and redistribution clearance remain release gates.
 
 ## Start locally
 
@@ -50,4 +50,4 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [device checks](docs/TESTING.md#my-journey-activity-controls) cover the new My Journey controls. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [device checks](docs/TESTING.md#daily-verse-and-offline-practice) cover the new daily verse and practice flow. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
