@@ -4,7 +4,7 @@ Private-by-default, offline-first, inquiry-centered learning and Satsang communi
 
 ## Status: Phase 0 starter, not a release
 
-The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Bookmarks and study history stay on the device. The prototype also accepts user-entered Zoom and YouTube links. The 16 automated tests, Expo dependency check, mobile typecheck, and signed Android test build passed. The updated app opened offline on a Redmi Note 9S running Android 12 and retained its existing bookmark and history. Content review and redistribution clearance remain release gates.
+The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. In My Journey, users can export bookmarks and study history as JSON through the system chooser or clear reading history while keeping bookmarks. The prototype also accepts user-entered Zoom and YouTube links. Content review and redistribution clearance remain release gates.
 
 ## Start locally
 
@@ -42,6 +42,7 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `apps/mobile`: Expo app, SQLite reader adapter, and local learning activity storage.
 - `packages/shared-types`: initial domain contracts.
 - `packages/knowledge-engine`: fixture corpus, deterministic lookup, citation checks, and the SQLite schema and search store.
+- `packages/learning-engine`: local bookmarks, reading history, and the learning activity export format.
 - `packages/media-engine`: meeting/video URL validation.
 - `pipelines/gitaviswa`: pinned source inventory, offline fixture builder, package validation, and SQLite import and query commands.
 - `backend/supabase`: planned backend design; no deployed service.
@@ -49,4 +50,4 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The reader preview has three sample verses. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [device checks](docs/TESTING.md#my-journey-activity-controls) cover the new My Journey controls. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).

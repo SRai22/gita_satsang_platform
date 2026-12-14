@@ -1,26 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Storage from 'expo-sqlite/kv-store';
+import {
+  clearReadingHistory, exportLearningActivity, readLearningActivity, recordPassage, toggleBookmark,
+} from '../../packages/learning-engine/src';
 import { validateMediaUrl } from '../../packages/media-engine/src';
 import type { Passage } from '../../packages/shared-types/src';
+import { removeCachedLearningExport, shareLearningActivity } from './learning-export';
 import { openScriptureReader, type ScriptureReader } from './scripture';
 
 const tabs = ['Home', 'Library', 'Explore', 'Satsang', 'My Journey'] as const;
 type Tab = typeof tabs[number];
 type ReaderState = { status: 'loading' | 'error' } | { status: 'ready'; reader: ScriptureReader };
 
-function readIds(raw: string | null): string[] {
-  try {
-    const value = JSON.parse(raw ?? '[]');
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={s.button}><Text style={s.buttonText}>{label}</Text></Pressable>;
+function Button({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[s.button, disabled && { opacity: 0.5 }]}
+    >
+      <Text style={s.buttonText}>{label}</Text>
+    </Pressable>
+  );
 }
 
 function Tile({ title, children }: { title: string; children: React.ReactNode }) {
@@ -35,6 +40,8 @@ function Workspace() {
   const [history, setHistory] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const shareInProgress = useRef(false);
   const [zoom, setZoom] = useState('');
   const [youtube, setYoutube] = useState('');
   const [readerState, setReaderState] = useState<ReaderState>({ status: 'loading' });
@@ -43,11 +50,12 @@ function Workspace() {
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([Storage.getItem('bookmarks'), Storage.getItem('history'), Storage.getItem('zoom'), Storage.getItem('youtube')])
-      .then(([bookmarks, recent, meeting, recording]) => {
+    Promise.all([Storage.getItem('zoom'), Storage.getItem('youtube')])
+      .then(([meeting, recording]) => {
         if (!mounted) return;
-        setSaved(readIds(bookmarks));
-        setHistory(readIds(recent));
+        const activity = readLearningActivity(Storage);
+        setSaved(activity.bookmarks);
+        setHistory(activity.readingHistory);
         setZoom(meeting ?? '');
         setYoutube(recording ?? '');
         setReady(true);
@@ -99,22 +107,64 @@ function Workspace() {
     }
   }, [reader, current]);
 
-  function persist(key: string, value: string) {
+  function persistMediaLink(key: 'zoom' | 'youtube', value: string) {
     if (!storageError) Storage.setItem(key, value).catch(() => setStorageError(true));
   }
 
   function open(passage: Passage) {
     setSelected(passage.id);
     setTab('Library');
-    const next = [passage.id, ...history.filter((id) => id !== passage.id)];
-    setHistory(next);
-    persist('history', JSON.stringify(next));
+    try {
+      setHistory(recordPassage(Storage, passage.id));
+    } catch {
+      setStorageError(true);
+    }
   }
 
   function toggle(id: string) {
-    const next = saved.includes(id) ? saved.filter((savedId) => savedId !== id) : [...saved, id];
-    setSaved(next);
-    persist('bookmarks', JSON.stringify(next));
+    try {
+      setSaved(toggleBookmark(Storage, id));
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  async function exportActivity() {
+    if (shareInProgress.current) return;
+    shareInProgress.current = true;
+    setExporting(true);
+    try {
+      const available = await shareLearningActivity(exportLearningActivity(Storage));
+      if (!available) Alert.alert('File sharing unavailable', 'This device cannot share a learning activity file.');
+    } catch {
+      Alert.alert('Could not export learning activity', 'Try exporting again.');
+    } finally {
+      shareInProgress.current = false;
+      setExporting(false);
+    }
+  }
+
+  function clearHistory() {
+    if (shareInProgress.current) return;
+    try {
+      removeCachedLearningExport();
+      clearReadingHistory(Storage);
+      setHistory([]);
+    } catch {
+      Alert.alert('Could not clear reading history', 'Try clearing your history again.');
+    }
+  }
+
+  function confirmHistoryReset() {
+    Alert.alert(
+      'Clear reading history?',
+      'This clears Recently explored and resets Continue learning. Your bookmarks will be kept.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Clear history', style: 'destructive', onPress: clearHistory },
+      ],
+      { cancelable: true },
+    );
   }
 
   async function launch(raw: string, provider: 'zoom' | 'youtube') {
@@ -123,7 +173,7 @@ function Workspace() {
       Alert.alert('Invalid link', 'Use an HTTPS meeting or video link from the selected provider.');
       return;
     }
-    persist(provider, safe);
+    persistMediaLink(provider, safe);
     try {
       await Linking.openURL(safe);
     } catch {
@@ -158,6 +208,19 @@ function Workspace() {
           <Button label="Watch on YouTube" onPress={() => void launch(youtube, 'youtube')} />
         </Tile>
         <Text style={s.muted}>Local link preview only. Shared schedules, sign-in and archive metadata are pending.</Text>
+      </>;
+    }
+    if (tab === 'My Journey') {
+      return <>
+        {reader ? <>
+          <Tile title="Bookmarks">{renderStoredPassages(saved, 'No bookmarks yet.')}</Tile>
+          <Tile title="Recently explored">{renderStoredPassages(history, 'No verses explored yet.')}</Tile>
+        </> : <Text style={s.muted}>{readerState.status === 'loading' ? 'Opening the scripture library…' : 'Verse details are unavailable.'}</Text>}
+        <Tile title="Learning activity">
+          <Text style={s.body}>Export your bookmarks and reading history as a JSON file.</Text>
+          <Button label={exporting ? 'Opening share options…' : 'Export learning activity'} onPress={() => void exportActivity()} disabled={exporting} />
+          <Button label="Clear reading history" onPress={confirmHistoryReset} disabled={!history.length || exporting} />
+        </Tile>
       </>;
     }
     if (!reader) {
@@ -223,12 +286,6 @@ function Workspace() {
                 : <Text accessibilityLiveRegion="polite" style={s.body}>No supporting evidence in the sample corpus.</Text>}
           {results && results.length > 1 && <Text style={s.body}>Compare the cited passages. What questions arise from the wording?</Text>}
         </Tile>;
-      case 'My Journey':
-        return <>
-          <Tile title="Bookmarks">{renderStoredPassages(saved, 'No bookmarks yet.')}</Tile>
-          <Tile title="Recently explored">{renderStoredPassages(history, 'No verses explored yet.')}</Tile>
-          <Text style={s.muted}>Study history stays on this device.</Text>
-        </>;
     }
   }
 
