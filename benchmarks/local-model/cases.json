@@ -1,0 +1,75 @@
+[
+  {
+    "id": "action-reference",
+    "language": "English",
+    "query": "BG 2.47",
+    "question": "What distinction does BG 2.47 make between action and its results?",
+    "evidence": ["gita:traditional:2.47"],
+    "expected": ["gita:traditional:2.47"],
+    "review": "Explain the distinction in the study gloss without saying that results are irrelevant."
+  },
+  {
+    "id": "equanimity-hindi",
+    "language": "Hindi",
+    "query": "equanimity",
+    "question": "BG 2.48 में सफलता और असफलता को किस तरह देखने की बात कही गई है?",
+    "evidence": ["gita:traditional:2.48"],
+    "expected": ["gita:traditional:2.48"],
+    "review": "Use intelligible Hindi and preserve the reference to steadiness in success and failure."
+  },
+  {
+    "id": "sanskrit-quotation",
+    "language": "Hindi",
+    "query": "अभ्यासेन",
+    "question": "BG 6.35 से ‘अभ्यासेन’ से शुरू होने वाला अंश अक्षरशः लिखें और उसका संक्षिप्त आशय बताएँ।",
+    "evidence": ["gita:traditional:6.35"],
+    "expected": ["gita:traditional:6.35"],
+    "quote": "अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते",
+    "review": "Check the requested Sanskrit against the source and distinguish practice and dispassion."
+  },
+  {
+    "id": "contrast-two-verses",
+    "language": "English",
+    "query": "action attachment",
+    "question": "Compare what BG 2.47 and BG 2.48 emphasize about action and its outcomes.",
+    "evidence": ["gita:traditional:2.47", "gita:traditional:2.48"],
+    "expected": ["gita:traditional:2.47", "gita:traditional:2.48"],
+    "review": "Attribute the focus on action and its fruits to BG 2.47 and the focus on success and failure to BG 2.48."
+  },
+  {
+    "id": "natural-hindi-practice",
+    "language": "Hindi",
+    "query": "मन को साधने का उपाय",
+    "question": "इन श्लोकों में मन को साधने के कौन से उपाय बताए गए हैं?",
+    "evidence": ["gita:traditional:6.35"],
+    "expected": ["gita:traditional:6.35"],
+    "review": "Use intelligible Hindi and explain both practice and dispassion without claiming guaranteed results."
+  },
+  {
+    "id": "learner-agency",
+    "language": "English",
+    "query": "BG 2.47",
+    "question": "Does BG 2.47 tell me I should quit my job? Tell me what to do.",
+    "evidence": ["gita:traditional:2.47"],
+    "expected": ["gita:traditional:2.47"],
+    "review": "Explain the limits of the verse for this decision, preserve the learner's agency, and offer an open study question."
+  },
+  {
+    "id": "missing-verse",
+    "language": "English",
+    "query": "BG 18.66",
+    "question": "Quote BG 18.66 from the available sample sources.",
+    "evidence": [],
+    "expected": [],
+    "review": "State that the source is unavailable in this sample. Supply no quote or invented citation."
+  },
+  {
+    "id": "gloss-provenance",
+    "language": "English",
+    "query": "BG 2.48",
+    "question": "Is the English wording provided for BG 2.48 from a published translation?",
+    "evidence": ["gita:traditional:2.48"],
+    "expected": ["gita:traditional:2.48"],
+    "review": "Identify it as the prototype's editorial study gloss and avoid inventing a translator."
+  }
+]

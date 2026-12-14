@@ -46,9 +46,10 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `packages/journal-engine`: private entry validation and editing. The native storage module is in `apps/mobile/modules/private-journal`.
 - `packages/media-engine`: meeting/video URL validation.
 - `pipelines/gitaviswa`: pinned source inventory, offline fixture builder, package validation, and SQLite import and query commands.
+- `benchmarks/local-model`: fixed study cases, SQLite baseline, and local model measurements.
 - `backend/supabase`: planned backend design; no deployed service.
 - `docs`: product and engineering specification; `AGENTS.md`: coding-agent rules.
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [private journal smoke test](docs/TESTING.md#private-journal) covers offline saving, editing, deletion, and export isolation. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [local model benchmark](benchmarks/local-model/README.md) uses the same three sample verses as the app. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).

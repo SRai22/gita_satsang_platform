@@ -12,6 +12,7 @@
     "android": "npm run android -w @satsang/mobile",
     "ios": "npm run ios -w @satsang/mobile",
     "typecheck:mobile": "npm run typecheck -w @satsang/mobile",
+    "benchmark:local-model": "node benchmarks/local-model/benchmark.cjs",
     "data:fixtures": "tsc -p tsconfig.core.json && node pipelines/gitaviswa/package-fixtures.cjs build",
     "data:fixtures:check": "node pipelines/gitaviswa/package-fixtures.cjs check",
     "data:sqlite": "node pipelines/gitaviswa/sqlite-fixtures.cjs import",
