@@ -1,11 +1,16 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const Database = require('better-sqlite3');
 const test = require('node:test');
-const { passages } = require('../.build/knowledge-engine/src');
-const { migrateScriptureStore, replaceScriptureEdition, searchScripture } = require('../packages/knowledge-engine/sqlite/store.cjs');
+const { concepts, passages } = require('../.build/knowledge-engine/src');
+const { buildFixturePayload, createFixtureManifest, prototypeFixtureInput } = require('../packages/knowledge-engine/sqlite/fixture-payload.cjs');
+const {
+  migrateScriptureStore, replaceScriptureEdition, searchScripture,
+  listScripturePassages, listScriptureConcepts, relatedScripturePassages,
+} = require('../packages/knowledge-engine/sqlite/store.cjs');
 const { buildFixturePackage } = require('../pipelines/gitaviswa/fixture-package.cjs');
 const { main: runFixtureCommand } = require('../pipelines/gitaviswa/package-fixtures.cjs');
 const { main: runSqliteCommand } = require('../pipelines/gitaviswa/sqlite-fixtures.cjs');
@@ -73,6 +78,25 @@ test('imports the verified fixture package and reopens it for offline citation a
   } finally {
     db.close();
   }
+});
+
+test('the bundled reader seed matches the desktop package and exposes its catalog and related verses', (t) => {
+  const directory = temporaryDirectory(t);
+  const packagePath = join(directory, 'fixture.json');
+  runFixtureCommand(['build', packagePath]);
+  const exported = JSON.parse(readFileSync(packagePath, 'utf8'));
+  const payload = buildFixturePayload(prototypeFixtureInput({ concepts, passages }));
+  const sha256 = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  const manifest = createFixtureManifest(payload, sha256);
+  assert.deepEqual({ manifest, payload }, exported);
+
+  const db = inMemoryDatabase(t);
+  migrateScriptureStore(db);
+  assert.equal(replaceScriptureEdition(db, { manifest, payload }), true);
+  assert.equal(replaceScriptureEdition(db, exported), false);
+  assert.deepEqual(listScripturePassages(db).map((passage) => passage.id), passages.map((passage) => passage.id));
+  assert.ok(listScriptureConcepts(db).some((concept) => concept.label === 'Samatva'));
+  assert.deepEqual(relatedScripturePassages(db, 'gita:traditional:2.47').map((passage) => passage.ref), ['2.48', '6.35']);
 });
 
 test('the full-text migration indexes existing version 1 passages in the same database', (t) => {

@@ -1,8 +1,6 @@
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
+const migrations = require('./migrations.cjs');
 
 const applicationId = 0x53415453;
-const migrations = ['001-scripture.sql', '002-full-text.sql'];
 
 function transaction(db, run) {
   db.exec('BEGIN IMMEDIATE');
@@ -36,7 +34,7 @@ function migrateScriptureStore(db) {
     if (version < 0 || version > migrations.length) throw new Error(`Unsupported scripture schema version ${version}`);
 
     for (let index = version; index < migrations.length; index += 1) {
-      db.exec(readFileSync(join(__dirname, 'migrations', migrations[index]), 'utf8'));
+      db.exec(migrations[index]);
       db.exec(`PRAGMA user_version = ${index + 1}`);
     }
     return migrations.length;
@@ -116,6 +114,28 @@ function toPassage({ canonical, conceptIds, provenance, glossProvenance, ...fiel
   };
 }
 
+function listScripturePassages(db, edition = 'traditional') {
+  requireCurrentSchema(db);
+  return db.prepare(`${selectPassages} WHERE p.edition = ? ORDER BY p.chapter, p.verse`).all(edition).map(toPassage);
+}
+
+function listScriptureConcepts(db, edition = 'traditional') {
+  requireCurrentSchema(db);
+  return db.prepare('SELECT id, label FROM concepts WHERE edition = ? ORDER BY label, id').all(edition);
+}
+
+function relatedScripturePassages(db, id, edition = 'traditional') {
+  requireCurrentSchema(db);
+  return db.prepare(`${selectPassages}
+    WHERE p.edition = ? AND p.id <> ? AND EXISTS (
+      SELECT 1 FROM passage_concepts AS candidate
+      JOIN passage_concepts AS original ON original.edition = candidate.edition AND original.concept_id = candidate.concept_id
+      WHERE candidate.passage_id = p.id AND original.passage_id = ?
+    )
+    ORDER BY p.chapter, p.verse`
+  ).all(edition, id, id).map(toPassage);
+}
+
 function searchScripture(db, query, edition = 'traditional') {
   requireCurrentSchema(db);
   const input = query.normalize('NFC').trim();
@@ -135,4 +155,11 @@ function searchScripture(db, query, edition = 'traditional') {
   ).all(match, edition).map(toPassage);
 }
 
-module.exports = { migrateScriptureStore, replaceScriptureEdition, searchScripture };
+module.exports = {
+  migrateScriptureStore,
+  replaceScriptureEdition,
+  listScripturePassages,
+  listScriptureConcepts,
+  relatedScripturePassages,
+  searchScripture,
+};

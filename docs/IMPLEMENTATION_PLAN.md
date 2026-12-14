@@ -11,7 +11,7 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P0-05 | verified locally | GitaViśva schema/rights inventory | Pinned revision, candidate schemas, and chapter 13 anchors verified. Field-level inventory recorded. Redistribution clearance remains pending. |
 | P1-01 | done | Normalize corpus and package validation | Three project samples export reproducibly to a validated prototype package. Synthetic records cover chapter 13 numbering, and tests cover duplicate, malformed, and corrupted records. |
 | P1-02 | done | SQLite scripture store and FTS | Validated fixtures imported into a file-backed store. Offline queries, migration, and rollback passed on Node 22.13.0 and 24.18.0 with the locked FTS5 driver. |
-| P1-03 | open | Full reader and accessible related links | P1-02; cleared 18-chapter corpus, edition mapping |
+| P1-03 | verified locally | Full reader and accessible related links | The three-verse SQLite preview opens offline on Android. Complete the on-device reader interaction and assistive technology checks. The full reader still needs a cleared 18-chapter corpus and verified edition mappings. |
 | P2-01 | scaffolded | Learning activity and bookmarks | Physical Android bookmark and resume persistence passed after offline restart. Reset and export controls remain pending. |
 | P2-02 | open | Daily learning, study journeys, memorization | P1-03; no spiritual ranking |
 | P2-03 | open | Isolated private journal | privacy threat model, backup exclusions, no AI access tests |
@@ -32,4 +32,6 @@ December 13, 2026 — validated the deterministic fixture package at `.build/fix
 
 December 13, 2026 — built the schema version 2 fixture database at `.build/fixtures/gita.sqlite`. Verified offline exact and full-text retrieval, migration backfill, and atomic replacement of one edition at a time.
 
-Next, connect the mobile reader to the fixture database in P1-03 and verify the device flow. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.
+December 13, 2026 — the mobile app now seeds its own SQLite database with the three fixture verses. The signed Android update opened in airplane mode on the Redmi Note 9S and showed an existing bookmark and study history. All 16 tests passed. The remaining reader checks are listed in the [mobile smoke test](TESTING.md#mobile-sqlite-reader-smoke-test).
+
+Next, finish the phone checks for the updated reader. Full-corpus ingestion remains subject to source clearance. P3-01 can proceed in parallel after dependency and device setup. Prioritize a simple shared session flow for current users ahead of advanced AI.

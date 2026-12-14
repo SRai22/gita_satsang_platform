@@ -1,36 +1,258 @@
-import React, {useEffect,useState} from 'react';
-import {Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
-import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Storage from 'expo-sqlite/kv-store';
-import {passages,concepts,getPassage,relatedPassages,evidencePacket} from '../../packages/knowledge-engine/src';
-import {validateMediaUrl} from '../../packages/media-engine/src';
-import type {Passage} from '../../packages/shared-types/src';
-const tabs=['Home','Library','Explore','Satsang','My Journey'] as const;
-type Tab=typeof tabs[number];
-function readIds(raw:string|null):string[]{try{const x=JSON.parse(raw??'[]');return Array.isArray(x)?x.filter((v):v is string=>typeof v==='string'):[];}catch{return [];}}
-function Button({label,onPress}:{label:string;onPress:()=>void}){return <Pressable accessibilityRole="button" onPress={onPress} style={s.button}><Text style={s.buttonText}>{label}</Text></Pressable>}
-function Tile({title,children}:{title:string;children:React.ReactNode}){return <View style={s.tile}><Text style={s.heading}>{title}</Text>{children}</View>}
-function Workspace(){
- const [tab,setTab]=useState<Tab>('Home');const [selected,setSelected]=useState<string|null>(null);const [query,setQuery]=useState('');const [saved,setSaved]=useState<string[]>([]);const [history,setHistory]=useState<string[]>([]);const [ready,setReady]=useState(false);const [storageError,setStorageError]=useState(false);const [zoom,setZoom]=useState('');const [youtube,setYoutube]=useState('');const {width}=useWindowDimensions();
- useEffect(()=>{let mounted=true;Promise.all([Storage.getItem('bookmarks'),Storage.getItem('history'),Storage.getItem('zoom'),Storage.getItem('youtube')]).then(([b,h,z,y])=>{if(mounted){setSaved(readIds(b));setHistory(readIds(h));setZoom(z??'');setYoutube(y??'');setReady(true);}}).catch(()=>{if(mounted){setStorageError(true);setReady(true);}});return()=>{mounted=false;};},[]);
- const persist=(key:string,value:string)=>{if(!storageError)Storage.setItem(key,value).catch(()=>setStorageError(true));};
- function open(p:Passage){setSelected(p.id);setTab('Library');const next=[p.id,...history.filter(x=>x!==p.id)];setHistory(next);persist('history',JSON.stringify(next));}
- function toggle(id:string){const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];setSaved(next);persist('bookmarks',JSON.stringify(next));}
- async function launch(raw:string,provider:'zoom'|'youtube'){const safe=validateMediaUrl(raw,provider);if(!safe){Alert.alert('Invalid link','Use an HTTPS meeting or video link from the selected provider.');return;}persist(provider,safe);try{await Linking.openURL(safe);}catch{Alert.alert('Unable to open link','Check that your device can open this URL.');}}
- function passageButton(p:Passage){return <Pressable key={p.id} accessibilityRole="button" onPress={()=>open(p)} style={s.list}><Text style={s.heading}>{p.citation}</Text><Text style={s.body}>{p.gloss}</Text></Pressable>}
- const current=selected?getPassage(selected):undefined;const last=history[0]?getPassage(history[0]):undefined;
- const packet=evidencePacket(query,{exploredPassageIds:history,exploredConceptIds:[],preferredLanguage:'en'});
- const daily=passages[Math.floor(Date.now()/86400000)%passages.length];
- return <SafeAreaView style={s.screen}><View style={s.header}><Text style={s.eyebrow}>SATSANG · PHASE 0</Text><Text style={s.title}>{tab==='Home'?'Namaste':tab}</Text><Text style={s.muted}>Prototype · 3 sample verses · local data only</Text></View>
- <ScrollView contentContainerStyle={[s.content,{maxWidth:width>750?900:undefined,alignSelf:width>750?'center':undefined,width:'100%'}]} keyboardShouldPersistTaps="handled">
- {!ready?<Text>Loading local study data…</Text>:<>{storageError&&<Text accessibilityRole="alert" style={s.muted}>Local storage unavailable. Changes may not survive closing the app.</Text>}
- {tab==='Home'&&<><Tile title="Today's shloka"><Text style={s.sanskrit}>{daily.sanskrit}</Text><Text style={s.body}>{daily.gloss}</Text><Button label={`Explore ${daily.citation}`} onPress={()=>open(daily)}/></Tile><Tile title="Continue learning">{last?passageButton(last):<Button label="Start with BG 2.47" onPress={()=>open(passages[0])}/>}</Tile><Tile title="Your Satsang"><Text style={s.body}>Connect your existing Zoom meeting or a past YouTube recording.</Text><Button label="Open Satsang" onPress={()=>setTab('Satsang')}/></Tile><Tile title="Explore an inquiry"><Button label="Find verses and concepts" onPress={()=>setTab('Explore')}/></Tile></>}
- {tab==='Library'&&<>{current?<Tile title={current.citation}><Button label="All sample verses" onPress={()=>setSelected(null)}/><Text style={s.sanskrit}>{current.sanskrit}</Text><Text style={s.body}>{current.gloss}</Text><Text style={s.muted}>Prototype editorial gloss · not a published translation · source verification pending</Text><Button label={saved.includes(current.id)?'Remove bookmark':'Bookmark verse'} onPress={()=>toggle(current.id)}/><Text style={s.heading}>Related passages</Text>{relatedPassages(current.id).map(passageButton)}</Tile>:<Tile title="Bhagavad Gita · preview">{passages.map(passageButton)}</Tile>}</>}
- {tab==='Explore'&&<><Tile title="Explore scripture"><TextInput accessibilityLabel="Search scripture" value={query} onChangeText={setQuery} placeholder="Try equanimity or BG 2.47" style={s.input}/><Text style={s.muted}>Local deterministic retrieval; no language model loaded.</Text>{query.trim()?(packet.status==='insufficient_evidence'?<Text style={s.body}>No supporting evidence in the sample corpus.</Text>:packet.evidence.map(e=>{const p=getPassage(e.id);return p?passageButton(p):null;})):concepts.map(c=><Button key={c.id} label={c.label} onPress={()=>setQuery(c.label)}/>)}{query.trim()&&packet.prompt&&<Text style={s.body}>{packet.prompt}</Text>}</Tile></>}
- {tab==='Satsang'&&<><Tile title="Existing Zoom meeting"><TextInput accessibilityLabel="Zoom meeting URL" autoCapitalize="none" keyboardType="url" value={zoom} onChangeText={setZoom} placeholder="https://…zoom.us/j/…" style={s.input}/><Button label="Join Zoom" onPress={()=>void launch(zoom,'zoom')}/></Tile><Tile title="Past Satsang recording"><TextInput accessibilityLabel="YouTube recording URL" autoCapitalize="none" keyboardType="url" value={youtube} onChangeText={setYoutube} placeholder="https://youtu.be/…" style={s.input}/><Button label="Watch on YouTube" onPress={()=>void launch(youtube,'youtube')}/></Tile><Text style={s.muted}>Local link preview only. Shared schedules, sign-in and archive metadata are pending.</Text></>}
- {tab==='My Journey'&&<><Tile title="Bookmarks">{saved.length?saved.map(id=>getPassage(id)).filter((p):p is Passage=>!!p).map(passageButton):<Text style={s.body}>No bookmarks yet.</Text>}</Tile><Tile title="Recently explored">{history.length?history.map(id=>getPassage(id)).filter((p):p is Passage=>!!p).map(passageButton):<Text style={s.body}>No verses explored yet.</Text>}<Text style={s.muted}>Activity only, not a measure of wisdom.</Text></Tile></>}
- </>}
- </ScrollView><View style={s.nav}>{tabs.map(t=><Pressable key={t} accessibilityRole="tab" accessibilityState={{selected:tab===t}} onPress={()=>{setTab(t);if(t==='Library')setSelected(null);}} style={[s.navItem,tab===t&&s.active]}><Text style={s.navText}>{t}</Text></Pressable>)}</View></SafeAreaView>
+import { validateMediaUrl } from '../../packages/media-engine/src';
+import type { Passage } from '../../packages/shared-types/src';
+import { openScriptureReader, type ScriptureReader } from './scripture';
+
+const tabs = ['Home', 'Library', 'Explore', 'Satsang', 'My Journey'] as const;
+type Tab = typeof tabs[number];
+type ReaderState = { status: 'loading' | 'error' } | { status: 'ready'; reader: ScriptureReader };
+
+function readIds(raw: string | null): string[] {
+  try {
+    const value = JSON.parse(raw ?? '[]');
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
 }
-export default function App(){return <SafeAreaProvider><Workspace/></SafeAreaProvider>}
+
+function Button({ label, onPress }: { label: string; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={s.button}><Text style={s.buttonText}>{label}</Text></Pressable>;
+}
+
+function Tile({ title, children }: { title: string; children: React.ReactNode }) {
+  return <View style={s.tile}><Text accessibilityRole="header" style={s.heading}>{title}</Text>{children}</View>;
+}
+
+function Workspace() {
+  const [tab, setTab] = useState<Tab>('Home');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [saved, setSaved] = useState<string[]>([]);
+  const [history, setHistory] = useState<string[]>([]);
+  const [ready, setReady] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+  const [zoom, setZoom] = useState('');
+  const [youtube, setYoutube] = useState('');
+  const [readerState, setReaderState] = useState<ReaderState>({ status: 'loading' });
+  const [readerAttempt, setReaderAttempt] = useState(0);
+  const { width } = useWindowDimensions();
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([Storage.getItem('bookmarks'), Storage.getItem('history'), Storage.getItem('zoom'), Storage.getItem('youtube')])
+      .then(([bookmarks, recent, meeting, recording]) => {
+        if (!mounted) return;
+        setSaved(readIds(bookmarks));
+        setHistory(readIds(recent));
+        setZoom(meeting ?? '');
+        setYoutube(recording ?? '');
+        setReady(true);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setStorageError(true);
+        setReady(true);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    let connection: ScriptureReader | undefined;
+    openScriptureReader().then((reader) => {
+      if (!mounted) {
+        reader.close();
+        return;
+      }
+      connection = reader;
+      setReaderState({ status: 'ready', reader });
+    }).catch(() => {
+      if (mounted) setReaderState({ status: 'error' });
+    });
+    return () => {
+      mounted = false;
+      connection?.close();
+    };
+  }, [readerAttempt]);
+
+  const reader = readerState.status === 'ready' ? readerState.reader : undefined;
+  const byId = useMemo(() => new Map(reader?.passages.map((passage) => [passage.id, passage])), [reader]);
+  const current = selected ? byId.get(selected) : undefined;
+  const results = useMemo(() => {
+    if (!reader || !query.trim()) return undefined;
+    try {
+      return reader.search(query);
+    } catch {
+      return null;
+    }
+  }, [reader, query]);
+  const related = useMemo(() => {
+    if (!reader || !current) return [];
+    try {
+      return reader.related(current.id);
+    } catch {
+      return null;
+    }
+  }, [reader, current]);
+
+  function persist(key: string, value: string) {
+    if (!storageError) Storage.setItem(key, value).catch(() => setStorageError(true));
+  }
+
+  function open(passage: Passage) {
+    setSelected(passage.id);
+    setTab('Library');
+    const next = [passage.id, ...history.filter((id) => id !== passage.id)];
+    setHistory(next);
+    persist('history', JSON.stringify(next));
+  }
+
+  function toggle(id: string) {
+    const next = saved.includes(id) ? saved.filter((savedId) => savedId !== id) : [...saved, id];
+    setSaved(next);
+    persist('bookmarks', JSON.stringify(next));
+  }
+
+  async function launch(raw: string, provider: 'zoom' | 'youtube') {
+    const safe = validateMediaUrl(raw, provider);
+    if (!safe) {
+      Alert.alert('Invalid link', 'Use an HTTPS meeting or video link from the selected provider.');
+      return;
+    }
+    persist(provider, safe);
+    try {
+      await Linking.openURL(safe);
+    } catch {
+      Alert.alert('Unable to open link', 'Check that your device can open this URL.');
+    }
+  }
+
+  function passageButton(passage: Passage, accessibilityLabel?: string) {
+    return (
+      <Pressable key={passage.id} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={() => open(passage)} style={s.list}>
+        <Text style={s.heading}>{passage.citation}</Text>
+        <Text style={s.body}>{passage.gloss}</Text>
+      </Pressable>
+    );
+  }
+
+  function renderStoredPassages(ids: readonly string[], empty: string) {
+    const found = ids.map((id) => byId.get(id)).filter((passage) => passage !== undefined);
+    return found.length ? found.map((passage) => passageButton(passage)) : <Text style={s.body}>{empty}</Text>;
+  }
+
+  function renderContent() {
+    if (!ready) return <Text>Loading local study data…</Text>;
+    if (tab === 'Satsang') {
+      return <>
+        <Tile title="Existing Zoom meeting">
+          <TextInput accessibilityLabel="Zoom meeting URL" autoCapitalize="none" keyboardType="url" value={zoom} onChangeText={setZoom} placeholder="https://…zoom.us/j/…" style={s.input} />
+          <Button label="Join Zoom" onPress={() => void launch(zoom, 'zoom')} />
+        </Tile>
+        <Tile title="Past Satsang recording">
+          <TextInput accessibilityLabel="YouTube recording URL" autoCapitalize="none" keyboardType="url" value={youtube} onChangeText={setYoutube} placeholder="https://youtu.be/…" style={s.input} />
+          <Button label="Watch on YouTube" onPress={() => void launch(youtube, 'youtube')} />
+        </Tile>
+        <Text style={s.muted}>Local link preview only. Shared schedules, sign-in and archive metadata are pending.</Text>
+      </>;
+    }
+    if (!reader) {
+      if (readerState.status === 'loading') return <Text>Opening the scripture library…</Text>;
+      return <Tile title="Scripture library unavailable">
+        <Text accessibilityRole="alert" style={s.body}>The local scripture database could not be opened.</Text>
+        <Button label="Retry local library" onPress={() => {
+          setReaderState({ status: 'loading' });
+          setReaderAttempt((attempt) => attempt + 1);
+        }} />
+      </Tile>;
+    }
+
+    switch (tab) {
+      case 'Home': {
+        const first = reader.passages[0];
+        const daily = reader.passages[Math.floor(Date.now() / 86400000) % reader.passages.length];
+        const last = byId.get(history[0]);
+        return <>
+          <Tile title="Today's shloka">
+            <Text style={s.sanskrit}>{daily.sanskrit}</Text><Text style={s.body}>{daily.gloss}</Text>
+            <Button label={`Explore ${daily.citation}`} onPress={() => open(daily)} />
+          </Tile>
+          <Tile title="Continue learning">
+            {last ? passageButton(last) : <Button label={`Start with ${first.citation}`} onPress={() => open(first)} />}
+          </Tile>
+          <Tile title="Your Satsang">
+            <Text style={s.body}>Connect your existing Zoom meeting or a past YouTube recording.</Text>
+            <Button label="Open Satsang" onPress={() => setTab('Satsang')} />
+          </Tile>
+          <Tile title="Explore an inquiry">
+            <Button label="Find verses and concepts" onPress={() => setTab('Explore')} />
+          </Tile>
+        </>;
+      }
+      case 'Library': {
+        if (!current) {
+          const chapters = new Set(reader.passages.map((passage) => passage.chapter));
+          return [...chapters].map((chapter) => <Tile key={chapter} title={`Chapter ${chapter}`}>
+            {reader.passages.filter((passage) => passage.chapter === chapter).map((passage) => passageButton(passage))}
+          </Tile>);
+        }
+        return <Tile title={current.citation}>
+          <Button label="All sample verses" onPress={() => setSelected(null)} />
+          <Text style={s.sanskrit}>{current.sanskrit}</Text>
+          <Text style={s.muted}>Sanskrit source · {current.provenance.source} · {current.provenance.version}</Text>
+          <Text accessibilityRole="header" style={s.heading}>Study gloss</Text>
+          <Text style={s.body}>{current.gloss}</Text>
+          <Text style={s.muted}>{current.glossProvenance.source} · {current.glossProvenance.version}</Text>
+          <Button label={saved.includes(current.id) ? 'Remove bookmark' : 'Bookmark verse'} onPress={() => toggle(current.id)} />
+          <Text accessibilityRole="header" style={s.heading}>Related passages</Text>
+          {related === null ? <Text accessibilityRole="alert" style={s.body}>Related passages are unavailable.</Text>
+            : related.length ? related.map((passage) => passageButton(passage, `Open related verse ${passage.citation}`))
+              : <Text style={s.body}>No related sample passages.</Text>}
+        </Tile>;
+      }
+      case 'Explore':
+        return <Tile title="Explore scripture">
+          <TextInput accessibilityLabel="Search scripture" value={query} onChangeText={setQuery} placeholder="Try equanimity or BG 2.47" style={s.input} />
+          {results === null ? <Text accessibilityRole="alert" style={s.body}>Local search failed. Edit your query to try again.</Text>
+            : results === undefined ? reader.concepts.map((concept) => <Button key={concept.id} label={concept.label} onPress={() => setQuery(concept.label)} />)
+              : results.length ? results.map((passage) => passageButton(passage))
+                : <Text accessibilityLiveRegion="polite" style={s.body}>No supporting evidence in the sample corpus.</Text>}
+          {results && results.length > 1 && <Text style={s.body}>Compare the cited passages. What questions arise from the wording?</Text>}
+        </Tile>;
+      case 'My Journey':
+        return <>
+          <Tile title="Bookmarks">{renderStoredPassages(saved, 'No bookmarks yet.')}</Tile>
+          <Tile title="Recently explored">{renderStoredPassages(history, 'No verses explored yet.')}</Tile>
+          <Text style={s.muted}>Study history stays on this device.</Text>
+        </>;
+    }
+  }
+
+  return <SafeAreaView style={s.screen}>
+    <View style={s.header}>
+      <Text style={s.eyebrow}>SATSANG · PHASE 0</Text>
+      <Text accessibilityRole="header" style={s.title}>{tab === 'Home' ? 'Namaste' : tab}</Text>
+      <Text style={s.muted}>{reader ? `Prototype · ${reader.passages.length} sample verses · local data only` : 'Prototype · local data only'}</Text>
+    </View>
+    <ScrollView contentContainerStyle={[s.content, { maxWidth: width > 750 ? 900 : undefined, alignSelf: width > 750 ? 'center' : undefined, width: '100%' }]} keyboardShouldPersistTaps="handled">
+      {storageError && <Text accessibilityRole="alert" style={s.muted}>Local storage unavailable. Changes may not survive closing the app.</Text>}
+      {renderContent()}
+    </ScrollView>
+    <View style={s.nav}>
+      {tabs.map((item) => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }}
+        onPress={() => { setTab(item); if (item === 'Library') setSelected(null); }} style={[s.navItem, tab === item && s.active]}>
+        <Text style={s.navText}>{item}</Text>
+      </Pressable>)}
+    </View>
+  </SafeAreaView>;
+}
+
+export default function App() {
+  return <SafeAreaProvider><Workspace /></SafeAreaProvider>;
+}
+
 const s=StyleSheet.create({screen:{flex:1,backgroundColor:'#FAF6EE'},header:{paddingHorizontal:20,paddingTop:12,paddingBottom:12},eyebrow:{fontSize:12,color:'#78551D',fontWeight:'700',letterSpacing:1.4},title:{fontSize:32,fontWeight:'700',color:'#3F3226'},muted:{fontSize:13,color:'#655A4D',lineHeight:20},content:{padding:16,gap:14},tile:{backgroundColor:'#FFFDF8',borderColor:'#DCD1BE',borderWidth:1,borderRadius:16,padding:16,gap:12},heading:{fontSize:19,fontWeight:'600',color:'#3F3226'},body:{fontSize:16,lineHeight:24,color:'#3F3226'},sanskrit:{fontSize:22,lineHeight:38,color:'#4C3A26'},button:{backgroundColor:'#EDE2CC',padding:12,borderRadius:10,alignItems:'center'},buttonText:{fontWeight:'600',color:'#533B1B',fontSize:15},list:{paddingVertical:12,borderBottomWidth:1,borderColor:'#E6DDCF',gap:5},input:{borderWidth:1,borderColor:'#AA9677',borderRadius:10,padding:12,fontSize:16,color:'#3F3226'},nav:{flexDirection:'row',padding:6,borderTopWidth:1,borderColor:'#DCD1BE'},navItem:{flex:1,paddingVertical:12,alignItems:'center',borderRadius:10},active:{backgroundColor:'#EDE2CC'},navText:{fontSize:12,fontWeight:'600',color:'#533B1B',textAlign:'center'}});

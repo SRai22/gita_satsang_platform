@@ -4,7 +4,7 @@ Private-by-default, offline-first, inquiry-centered learning and Satsang communi
 
 ## Status: Phase 0 starter, not a release
 
-Three illustrative Sanskrit verses, newly authored study glosses (not published translations), deterministic search and concept links, a five-tab mobile shell, local bookmarks/history and user-entered Zoom/YouTube links. No live community backend or local LLM yet. Content review and redistribution clearance remain release gates. A clean install from the lockfile, six core tests, the Expo dependency check, mobile typecheck, and a signed Android test APK build passed. On a Redmi Note 9S running Android 12, the user confirmed offline launch, reading, search, bookmarks, and resume after restart.
+The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Bookmarks and study history stay on the device. The prototype also accepts user-entered Zoom and YouTube links. The 16 automated tests, Expo dependency check, mobile typecheck, and signed Android test build passed. The updated app opened offline on a Redmi Note 9S running Android 12 and retained its existing bookmark and history. Content review and redistribution clearance remain release gates.
 
 ## Start locally
 
@@ -39,7 +39,7 @@ cd android
 The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`. It uses the template's Android debug key and includes the JavaScript bundle. To install it with USB debugging enabled, run `adb install -r app/build/outputs/apk/release/app-release.apk` from `apps/mobile/android`.
 
 ## Repository map
-- `apps/mobile`: Expo app scaffold and local persistence adapter.
+- `apps/mobile`: Expo app, SQLite reader adapter, and local learning activity storage.
 - `packages/shared-types`: initial domain contracts.
 - `packages/knowledge-engine`: fixture corpus, deterministic lookup, citation checks, and the SQLite schema and search store.
 - `packages/media-engine`: meeting/video URL validation.
@@ -49,4 +49,4 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). Connect the mobile reader to the verified SQLite store and validate it on a device. The [GitaViśva pipeline](pipelines/gitaviswa/README.md) documents how to build and query the prototype database and which rights must be verified for a full-corpus import.
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The reader preview has three sample verses. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).

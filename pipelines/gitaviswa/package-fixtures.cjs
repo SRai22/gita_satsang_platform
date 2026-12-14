@@ -1,6 +1,7 @@
 const { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs');
 const { dirname, join, resolve } = require('node:path');
 const { buildFixturePackage, validateFixturePackage } = require('./fixture-package.cjs');
+const { prototypeFixtureInput } = require('../../packages/knowledge-engine/sqlite/fixture-payload.cjs');
 
 function main([mode, path, ...extra]) {
   if ((mode !== 'build' && mode !== 'check') || extra.length) {
@@ -12,17 +13,8 @@ function main([mode, path, ...extra]) {
     return `Validated ${saved.manifest.passageCount} fixture verses (${saved.manifest.payloadSha256}) in ${output}`;
   }
 
-  const { concepts, passages } = require('../../.build/knowledge-engine/src');
-  const packageData = buildFixturePackage({
-    edition: 'traditional',
-    concepts,
-    verses: passages.map((passage) => ({
-      ...passage,
-      ref: `${passage.chapter}.${passage.verse}`,
-      canonical: true,
-      sanskrit: passage.sanskrit.split('\n'),
-    })),
-  });
+  const corpus = require('../../.build/knowledge-engine/src');
+  const packageData = buildFixturePackage(prototypeFixtureInput(corpus));
 
   mkdirSync(dirname(output), { recursive: true });
   const temporaryDirectory = mkdtempSync(join(dirname(output), '.gita-fixture-'));
