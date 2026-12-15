@@ -1,6 +1,6 @@
 # Local model benchmark
 
-P3-01 compares optional local runtimes against a fixed set of study questions. The initial suite uses the three prototype verses, with separate Sanskrit and editorial-gloss attribution. It includes English, Hindi, a Sanskrit quotation, a request outside the sample, and a question that tests whether the learner keeps control of a decision. The prompts use fixture content only. [First Redmi results](RESULTS.md) · [Project AI contracts](../../docs/AI_ARCHITECTURE.md)
+P3-01 compares optional local runtimes against a fixed set of study questions. The initial suite uses the three prototype verses, with separate Sanskrit and editorial-gloss attribution. It includes English, Hindi, a Sanskrit quotation, a request outside the sample, and a question that tests whether the learner keeps control of a decision. The prompts use fixture content only. [Redmi benchmark results](RESULTS.md) · [Project AI contracts](../../docs/AI_ARCHITECTURE.md)
 
 ## Reproduce the SQLite baseline
 
@@ -29,14 +29,18 @@ The Apache-2.0 Qwen file is `qwen2.5-1.5b-instruct-q4_k_m.gguf` from revision `9
 
 ## Run the local model cases
 
-1. Build the pinned runtime for `arm64-v8a` with Android NDK `27.1.12297006`, Android API 28, a static C++ runtime, and CPU execution. On a USB-connected test device, copy the binary and verified model to a new temporary directory and check the copied model's SHA-256.
-2. Start `llama-server` from that directory with `--host 127.0.0.1 --port 18771 -m model.gguf -ngl 0 -t 4 -c 2048 -b 128 -ub 128 -np 1 --no-agent --no-ui --no-ui-mcp-proxy`. Forward a free host port with `adb -d forward tcp:0 tcp:18771`. Wait for the loopback `/health` response before running requests. Record process start to ready and note whether the file cache was warm from staging.
-3. Run the eight cases through the forwarded port. Temperature is zero, seed is 42, prompt caching is disabled for these requests, and each case has a 224-output-token limit.
+Build the pinned runtime for `arm64-v8a` with Android NDK `27.1.12297006`, Android API 28, a static C++ runtime, and CPU execution. Keep the generic binary to reproduce the first run. On a device that reports `asimddp` in `/proc/cpuinfo`, reconfigure the same build with `-U HAVE_DOTPROD -U HAVE_FP16_VECTOR_ARITHMETIC -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod` to test the dot-product variant. Check that CMake reports `HAVE_DOTPROD` as successful. [Linux ARM64 feature flags](https://docs.kernel.org/arch/arm64/elf_hwcaps.html#the-hwcaps)
 
-   ```sh
-   npm run --silent benchmark:local-model -- local "$host_port" > .build/benchmarks/local-model/redmi-results.json
-   ```
+For an approved model on a USB-connected Android device, run from the repository root. Select a new output directory for every run.
 
-4. Record runtime revision, model hash, the process peak RSS from `VmHWM`, and available thermal readings. Stop the test runtime, remove the port forward, and delete the device's temporary directory.
+```sh
+ADB_BIN="$HOME/Android/Sdk/platform-tools/adb" \
+  bash benchmarks/local-model/run-android.sh /path/to/android/llama-server \
+  /path/to/model.gguf .build/benchmarks/local-model/redmi-dotprod
+```
+
+The script verifies the copied model's checksum, starts an authenticated loopback server, and runs the eight cases. It uses four CPU threads, a 2,048-token context, 128-token batches, and one request at a time. Temperature is zero, seed is 42, prompt caching is disabled, and each case has a 224-output-token limit. It saves the runtime and model hashes, device and radio state, health readiness, peak RSS, battery readings, and the response report. On exit it stops the runtime, removes the USB forward, and removes the temporary files. Leave the phone in airplane mode with Wi-Fi off to reproduce the runs here.
+
+For an already running local runtime, use `npm run --silent benchmark:local-model -- local "$host_port"`. An authenticated server accepts its token through `SATSANG_BENCHMARK_API_KEY`.
 
 The first-text latency is observed by the client and includes the USB hop in a forwarded run. Decode throughput is reported by the runtime. Missing timings remain `null`. The automated checks cover JSON shape, response status, the allowlist, required citation IDs, and the requested exact Sanskrit phrase. Review each answer against the case rubric for factual support, attribution, language, and learner agency. Count unsupported claims separately from citation-format failures. Run repeated and sustained-load measurements before using this prototype benchmark to choose a release runtime. Record storage, load, timings, memory, thermal behavior, and failures independently for each device and backend.

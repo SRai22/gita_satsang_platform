@@ -15,7 +15,7 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P2-01 | verified locally | Learning activity and bookmarks | My Journey exports versioned bookmark and history JSON and clears reading history with confirmation. SQLite tests checked export scope and persistence. The user reported the Android smoke test passed. Apple device checks remain pending. |
 | P2-02 | verified locally | Daily learning, study journeys, memorization | The three-verse preview offers a local-date daily verse, Sanskrit recall, and a resumable guided study in My Journey. The user reported passing Android smoke tests for all three. Apple device and separate accessibility results remain pending. The release corpus depends on P1-03. |
 | P2-03 | verified locally | Isolated private journal | My Journey supports offline entry creation, editing, and deletion. The user reported passing the Android journal smoke test. Isolation and Android cipher tests passed. Backup and restore, Apple device, and accessibility checks remain pending. |
-| P3-01 | verified locally | Local model capability benchmark (parallel) | Fixed fixture suite and SQLite baseline are available. The first Qwen2.5 1.5B CPU run on the Redmi completed 8 cases with 37.9 s median first text. Runtime and Apple device comparisons remain pending. |
+| P3-01 | verified locally | Local model capability benchmark (parallel) | Two Redmi CPU builds completed the same eight cases. The ARM dot-product build reduced median first text from 37.9 s to 9.31 s. Both passed three status and citation checks. Other model and Apple device comparisons remain pending. |
 | P3-02 | open | Evidence packet generation and validation | P1-02, P3-01; claim/citation evaluation and graph fallback |
 | P4-01 | open | Private group auth/RLS/sync | isolation and revocation tests |
 | P4-02 | open | Session curriculum and reminders | P4-01; recurrence and timezone tests |
@@ -50,4 +50,6 @@ December 13, 2026 — the user reported passing the [Android journal smoke test]
 
 December 13, 2026 — ran the first [local model benchmark](../benchmarks/local-model/RESULTS.md). The Redmi completed eight fixture-only prompts. Three responses passed the status and citation checks and the exact Sanskrit quotation check failed. The measured latency and answer quality support keeping the offline reader as the current Redmi pilot path.
 
-Next for P3-01, compare another runtime or model and add Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Full-corpus ingestion remains subject to source clearance. Prioritize a simple shared session flow for current users ahead of advanced AI.
+December 14, 2026 — reviewed the [ARM dot-product comparison](../benchmarks/local-model/RESULTS.md#arm-dot-product-follow-up). The optimized build reduced median first-text time by 75%, increased memory use, and still produced unsupported content. The Redmi pilot continues to use the offline reader.
+
+Next for P3-01, evaluate another model or backend and add Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Full-corpus ingestion remains subject to source clearance. Prioritize a simple shared session flow for current users ahead of advanced AI.

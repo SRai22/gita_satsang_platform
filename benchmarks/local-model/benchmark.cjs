@@ -116,12 +116,14 @@ function checkResponse(raw, entry) {
   return { format, citations, ...(entry.quote ? { exactQuote: response.answer.normalize('NFC').includes(entry.quote) } : {}) };
 }
 
-async function runLocalCase(port, messages) {
+async function runLocalCase(port, messages, apiKey) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const start = performance.now();
   const response = await fetch(`http://127.0.0.1:${port}/v1/chat/completions`, {
     method: 'POST',
     redirect: 'error',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({
       messages, ...settings, stream: true, stream_options: { include_usage: true },
       cache_prompt: false, timings_per_token: true,
@@ -169,7 +171,7 @@ async function runLocal(fixture, port) {
   for (const prompt of buildPrompts(fixture)) {
     const entry = cases.find(({ id }) => id === prompt.id);
     try {
-      const measured = await runLocalCase(port, prompt.messages);
+      const measured = await runLocalCase(port, prompt.messages, process.env.SATSANG_BENCHMARK_API_KEY);
       results.push({ id: entry.id, ...measured, checks: checkResponse(measured.text, entry), review: entry.review });
     } catch (error) {
       results.push({ id: entry.id, error: error.message, review: entry.review });

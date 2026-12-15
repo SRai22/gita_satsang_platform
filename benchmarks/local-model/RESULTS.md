@@ -35,4 +35,28 @@ Four answers met the requested JSON shape. Three met both the response-status an
 
 The ThinkPad T480 ran 800 warm lookups against the same validated fixture using Node 22.13.0 and the shared SQLite query code. Lookup p50 was 0.32 ms and p95 was 0.44 ms. Seven of eight cases matched the expected passage set within the first three results, including the empty result for BG 18.66. The Hindi natural-language query returned no evidence. The model exercise supplied curated source packets to keep answer generation measurable even on that retrieval miss.
 
-Keep the offline reader as the Redmi pilot path. This candidate needs better latency, structured output, and attribution before it is suitable for the learning flow. The next benchmark comparison needs another runtime or model and Apple device measurements using the same cases. The current results cover one Redmi run and one candidate. [Reproduction procedure](README.md)
+The generic CPU run showed two gaps for the learning flow: response latency and source grounding. The follow-up below tests the effect of the CPU build on the same cases. [Reproduction procedure](README.md)
+
+## ARM dot-product follow-up
+
+The second run finished on December 13, 2026 on the same Redmi Note 9S, with airplane mode on and Wi-Fi off. It used the same Qwen GGUF hash, byte-identical prompt packets, and the same generation settings. The device reported `asimddp`. The `llama.cpp` build used `GGML_CPU_ARM_ARCH=armv8.2-a+dotprod`, passed the compiler feature probe, and contains `sdot` instructions in the Q4_K dot-product kernel. The authenticated USB runner recorded both artifact hashes. [Upstream build configuration](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-cpu/CMakeLists.txt) · [ARM64 capability flags](https://docs.kernel.org/arch/arm64/elf_hwcaps.html)
+
+| Measurement | Generic CPU | ARM dot product |
+| --- | ---: | ---: |
+| Process start to ready over USB | 2.14 s | 5.28 s |
+| First visible text, p50 | 37.9 s | 9.31 s |
+| First visible text, p95 | 61.0 s | 14.0 s |
+| Decode throughput, median | 5.40 tokens/s | 7.88 tokens/s |
+| Peak process RSS | 1.21 GiB | 1.99 GiB |
+| Sum of response times | 426 s | 184 s |
+| Requests completed / stream failures | 8 / 0 | 8 / 0 |
+| Requests ending at the token limit | 1 | 2 |
+| Responses meeting the requested JSON shape | 4 / 8 | 3 / 8 |
+| Responses passing status and citation checks | 3 / 8 | 3 / 8 |
+| Exact Sanskrit quotation | Failed | Failed |
+
+Median first-text time fell 75% and median decode throughput rose 46%. Peak RSS rose about 64%. Battery temperature readings for the optimized run went from 34.9 °C to 37.4 °C with USB connected. These are two single-device runs with different starting temperatures. Repeat measurements are needed for sustained thermal and battery conclusions.
+
+For the absent BG 18.66, the optimized model set the status to `insufficient_evidence` and supplied an unsupported quotation. It cited the correct verse ID for the gloss question and incorrectly identified the prototype gloss as a published translation. The natural-language Hindi answer repeated its opening until it reached the token limit. The fixed evaluation exposes content failures that citation checks alone can miss. Keep the SQLite reader as the Redmi pilot path.
+
+The optimized runtime SHA-256 is `512a0194320336ed827d9fccbd20f86b1021b359fe54aefce2a599f6a4a1d825`. Raw results, process logs, and the cleanup confirmation are in `.build/benchmarks/local-model/redmi-dotprod/`. The saved runner record confirms the temporary directory and USB forward were removed when the run exited.

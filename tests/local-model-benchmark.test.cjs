@@ -70,10 +70,11 @@ test('collects streamed text and timings from a local runtime response', async (
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'http://127.0.0.1:18000/v1/chat/completions');
     assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.Authorization, 'Bearer local-test-token');
     assert.equal(JSON.parse(options.body).cache_prompt, false);
     return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
   });
-  const result = await runLocalCase(18000, [{ role: 'user', content: 'Sample question' }]);
+  const result = await runLocalCase(18000, [{ role: 'user', content: 'Sample question' }], 'local-test-token');
   assert.equal(result.text, 'one two');
   assert.equal(result.finishReason, 'stop');
   assert.equal(result.inputTokens, 20);
