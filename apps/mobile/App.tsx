@@ -11,6 +11,7 @@ import {
 } from '../../packages/learning-engine/src/guided-study';
 import { validateMediaUrl } from '../../packages/media-engine/src';
 import type { Passage } from '../../packages/shared-types/src';
+import type { StudyEvidencePacket } from '../../packages/knowledge-engine/src/study-evidence';
 import PrivateJournal from './PrivateJournal';
 import { removeCachedLearningExport, shareLearningActivity } from './learning-export';
 import { openScriptureReader, type ScriptureReader } from './scripture';
@@ -193,10 +194,10 @@ function Workspace() {
   let contentKey: string = tab;
   if (tab === 'Library' && selected) contentKey = `Library:${selected.id}:${selected.mode}`;
   if (activeJourneyPosition && journeySteps) contentKey = `Guided study:${activeJourneyPosition}`;
-  const results = useMemo(() => {
+  const evidence = useMemo(() => {
     if (!reader || !query.trim()) return undefined;
     try {
-      return reader.search(query);
+      return reader.studyEvidence(query);
     } catch {
       return null;
     }
@@ -319,6 +320,41 @@ function Workspace() {
     return found.length ? found.map((passage) => passageButton(passage)) : <Text style={s.body}>{empty}</Text>;
   }
 
+  function renderStudyEvidence(packet: StudyEvidencePacket) {
+    if (packet.status === 'insufficient_evidence') {
+      return <Text accessibilityLiveRegion="polite" style={s.body}>No supporting evidence in the sample corpus.</Text>;
+    }
+
+    return <>
+      <Text accessibilityRole="header" style={s.heading}>Matching sources</Text>
+      {packet.sources.map((source) => {
+        const passage = byId.get(source.passageId);
+        return passage && <View key={source.passageId} style={s.list}>
+          <Text style={s.heading}>{source.citation}</Text>
+          <Text style={s.muted}>Study gloss</Text>
+          <Text style={s.body}>{source.studyGloss.text}</Text>
+          <Text style={s.muted}>{source.studyGloss.provenance.source} · {source.studyGloss.provenance.version}</Text>
+          <Button label={`Read ${source.citation} and its sources`} onPress={() => open(passage)} />
+        </View>;
+      })}
+      {packet.studyQuestion && <>
+        <Text accessibilityRole="header" style={s.heading}>Study question</Text>
+        <Text style={s.body}>{packet.studyQuestion}</Text>
+      </>}
+      {packet.related.length > 0 && <>
+        <Text accessibilityRole="header" style={s.heading}>Related by shared concepts</Text>
+        {packet.related.map((connection) => {
+          const passage = byId.get(connection.passageId);
+          const labels = reader?.concepts.filter((concept) => connection.sharedConceptIds.includes(concept.id));
+          return passage && <View key={connection.passageId} style={s.list}>
+            <Text style={s.muted}>{labels?.map((concept) => concept.label).join(' · ')}</Text>
+            <Button label={`Open related verse ${connection.citation}`} onPress={() => open(passage)} />
+          </View>;
+        })}
+      </>}
+    </>;
+  }
+
   function renderContent() {
     if (!ready) return <Text>Loading local study data…</Text>;
     if (tab === 'Satsang') {
@@ -429,11 +465,9 @@ function Workspace() {
       case 'Explore':
         return <Tile title="Explore scripture">
           <TextInput accessibilityLabel="Search scripture" value={query} onChangeText={setQuery} placeholder="Try equanimity or BG 2.47" style={s.input} />
-          {results === null ? <Text accessibilityRole="alert" style={s.body}>Local search failed. Edit your query to try again.</Text>
-            : results === undefined ? reader.concepts.map((concept) => <Button key={concept.id} label={concept.label} onPress={() => setQuery(concept.label)} />)
-              : results.length ? results.map((passage) => passageButton(passage))
-                : <Text accessibilityLiveRegion="polite" style={s.body}>No supporting evidence in the sample corpus.</Text>}
-          {results && results.length > 1 && <Text style={s.body}>Compare the cited passages. What questions arise from the wording?</Text>}
+          {evidence === null ? <Text accessibilityRole="alert" style={s.body}>Local search failed. Edit your query to try again.</Text>
+            : evidence === undefined ? reader.concepts.map((concept) => <Button key={concept.id} label={concept.label} onPress={() => setQuery(concept.label)} />)
+              : renderStudyEvidence(evidence)}
         </Tile>;
     }
   }

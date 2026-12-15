@@ -1,6 +1,7 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { concepts, passages } from '../../packages/knowledge-engine/src';
+import { buildStudyEvidence } from '../../packages/knowledge-engine/src/study-evidence';
 import { buildFixturePayload, createFixtureManifest, prototypeFixtureInput } from '../../packages/knowledge-engine/sqlite/fixture-payload.cjs';
 import {
   listScriptureConcepts,
@@ -35,11 +36,12 @@ export async function openScriptureReader() {
     replaceScriptureEdition(db, { manifest, payload });
     const catalog = listScripturePassages(db);
     if (!catalog.length) throw new Error('The scripture database has no sample passages');
+    const related = (id: string) => relatedScripturePassages(db, id);
     return {
       passages: catalog,
       concepts: listScriptureConcepts(db),
-      search: (query: string) => searchScripture(db, query),
-      related: (id: string) => relatedScripturePassages(db, id),
+      studyEvidence: (query: string) => buildStudyEvidence(searchScripture(db, query), related),
+      related,
       close: () => database.closeSync(),
     };
   } catch (error) {

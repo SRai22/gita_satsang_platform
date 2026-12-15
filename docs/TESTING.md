@@ -1,6 +1,6 @@
 # Evaluation and acceptance
 
-Run `npm test` to compile the core packages and run the 32 Node tests. Six engine tests cover reference and concept retrieval, related passages, insufficient evidence, citation allowlists, learning history, and unsafe media URL rejection. Four fixture-package tests cover reproducible builds, chapter 13 mapping, malformed input, and saved package validation. Six scripture SQLite tests cover offline retrieval after reopen, migration, edition isolation, rollback, invalid input, and the reader's repeatable fixture seed, catalog, and related links. Six learning tests cover legacy records, export and reset scope, guided verse order, resume and completion, and rejected SQLite writes. Three daily verse tests cover local midnight, daylight-saving transitions, and rotation. Three private journal tests cover entry changes, storage failure, and isolation from the learning export and evidence packet. Four benchmark tests cover fixture-only prompts, response checks, SQLite baseline integrity, and streamed timings. See the [SQLite pipeline](../pipelines/gitaviswa/README.md#import-and-query-sqlite) and [local model benchmark](../benchmarks/local-model/README.md) for manual runs.
+Run `npm test` to compile the core packages and run the 37 Node tests. Six engine tests cover reference and concept retrieval, related passages, insufficient evidence, citation allowlists, learning history, and unsafe media URL rejection. Four fixture-package tests cover reproducible builds, chapter 13 mapping, malformed input, and saved package validation. Six scripture SQLite tests cover offline retrieval after reopen, migration, edition isolation, rollback, invalid input, and the reader's repeatable fixture seed, catalog, and related links. Six learning tests cover legacy records, export and reset scope, guided verse order, resume and completion, and rejected SQLite writes. Three daily verse tests cover local midnight, daylight-saving transitions, and rotation. Three private journal tests cover entry changes, storage failure, and isolation from the learning export and evidence packet. Four benchmark tests cover fixture-only prompts, response checks, SQLite baseline integrity, and streamed timings. Five study evidence tests cover provenance, missing references, graph bounds, field isolation, and citation and quotation checks. See the [SQLite pipeline](../pipelines/gitaviswa/README.md#import-and-query-sqlite) and [local model benchmark](../benchmarks/local-model/README.md) for manual runs.
 
 ## Mobile SQLite reader smoke test
 
@@ -41,6 +41,13 @@ Use disposable study activity for the reset check. Install the Android test buil
 5. Before pilot release, run this flow on iPhone and iPad too. In a disposable installation, verify that the journal is in the platform's excluded backup location and that journal data does not transfer through a backup restore. See the [journal threat model](PRIVACY_SECURITY.md#private-journal).
 
 From `apps/mobile/android`, run `./gradlew :private-journal:testReleaseUnitTest` to test the cipher with fresh IVs, Unicode, a wrong key, truncation, and altered ciphertext.
+
+## Explore study evidence
+
+1. Install the Android test APK as an update, turn on airplane mode, and turn off Wi-Fi. In **Explore**, search `equanimity`. **Matching sources** should show BG 2.48, its labelled study gloss, its attribution, and a study question.
+2. Tap **Read BG 2.48 and its sources**. The Library entry should show Sanskrit and the editorial gloss with their respective sources.
+3. Return to Explore. **Related by shared concepts** should offer BG 2.47 and BG 6.35 with the concept names. Open either and check that Library shows the corresponding verse.
+4. Search `BG 2.47` and check that it is the sole matching source. Search `BG 18.66` and check for “No supporting evidence in the sample corpus.” The results area should show just that message.
 
 ## Pilot gates
 

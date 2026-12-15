@@ -4,7 +4,7 @@ Private-by-default, offline-first, inquiry-centered learning and Satsang communi
 
 ## Status: Phase 0 starter, not a release
 
-The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Today's shloka follows the device's calendar. Home and Library offer offline recall practice that lets users reveal the Sanskrit when ready. My Journey offers a three-verse guided study, a private journal with encrypted on-device entries, and controls to export bookmarks and study history or clear reading history. Content review and redistribution clearance remain release gates.
+The mobile reader uses a local SQLite database for three sample Sanskrit verses, editorial study glosses, full-text search, and related passages. Explore shows attributed matches, links based on shared concepts, and an open study question. Today's shloka follows the device's calendar. Home and Library offer offline recall practice that lets users reveal the Sanskrit when ready. My Journey offers a three-verse guided study, a private journal with encrypted on-device entries, and controls to export bookmarks and study history or clear reading history. Content review and redistribution clearance remain release gates.
 
 ## Start locally
 
@@ -52,4 +52,4 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `tests`: dependency-free core tests after TypeScript compile.
 
 ## Next task
-Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [local model benchmark](benchmarks/local-model/README.md) uses the same three sample verses as the app. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
+Read `AGENTS.md` and the [implementation plan](docs/IMPLEMENTATION_PLAN.md). The [Explore evidence smoke test](docs/TESTING.md#explore-study-evidence) covers offline evidence and related links. The source and edition checks for the 18-chapter reader are recorded in the [GitaViśva pipeline inventory](pipelines/gitaviswa/README.md).
