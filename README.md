@@ -47,7 +47,7 @@ The test APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.a
 - `packages/media-engine`: meeting/video URL validation.
 - `pipelines/gitaviswa`: pinned source inventory, offline fixture builder, package validation, and SQLite import and query commands.
 - `benchmarks/local-model`: fixed study cases, SQLite baseline, and local model measurements.
-- `backend/supabase`: planned backend design; no deployed service.
+- `backend/supabase`: private-group database migration and [local access tests](backend/supabase/README.md).
 - `docs`: product and engineering specification; `AGENTS.md`: coding-agent rules.
 - `tests`: dependency-free core tests after TypeScript compile.
 

@@ -1,6 +1,6 @@
 # Implementation backlog
 
-Status legend — scaffolded: source exists and native verification is pending. Verified locally: the recorded checks passed and a repository or device step remains. Done: tested in the stated environment. Open: work has yet to start. No remote project or issue tracker created.
+Status legend — scaffolded: source exists and native verification is pending. In progress: part of the task has been implemented. Verified locally: the recorded checks passed and a repository or device step remains. Done: tested in the stated environment. Open: work has yet to start. No remote project or issue tracker created.
 
 | ID | Status | Task | Acceptance / dependencies |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P2-03 | verified locally | Isolated private journal | My Journey supports offline entry creation, editing, and deletion. The user reported passing the Android journal smoke test. Isolation and Android cipher tests passed. Backup and restore, Apple device, and accessibility checks remain pending. |
 | P3-01 | verified locally | Local model capability benchmark (parallel) | Two Redmi CPU builds completed the same eight cases. The ARM dot-product build reduced median first text from 37.9 s to 9.31 s. Both passed three status and citation checks. Other model and Apple device comparisons remain pending. |
 | P3-02 | verified locally | Evidence packet generation and validation | Explore displays attributed SQLite matches, a study question, and bounded links based on shared concepts. The user reported the Android smoke test passed. Apple device checks and review of future model-generated claims remain pending. |
-| P4-01 | open | Private group auth/RLS/sync | isolation and revocation tests |
+| P4-01 | in progress | Private group auth/RLS/sync | PostgreSQL tests passed for group isolation, role restrictions and concurrent revocation. Supabase Auth and Data API tests, invites, and sync remain pending. |
 | P4-02 | open | Session curriculum and reminders | P4-01; recurrence and timezone tests |
 | P4-03 | scaffolded | Zoom/YouTube links | P4-01/02 for shared links; native launch, timestamps/archive |
 | P4-04 | open | Inquiries, attributed perspectives, reviews | P4-01; edit history, status and visibility independent |
@@ -56,4 +56,6 @@ December 14, 2026 — added [offline evidence packets](AI_ARCHITECTURE.md#offlin
 
 The user reported that all [Explore evidence smoke tests](TESTING.md#explore-study-evidence) passed on Android after checking offline matching sources, Library links, related verses, and the missing-verse message.
 
-Next is P4-01, beginning with private-group membership and database access checks. P3-01 still needs another model or backend and Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Full-corpus ingestion remains subject to source clearance.
+December 14, 2026 — added the [private group database foundation](../backend/supabase/README.md). The PostgreSQL 16.16 checks passed for anonymous and outsider denial, membership and roster visibility, restricted writes, and concurrent revocation.
+
+Continue P4-01 by verifying the membership rules through Supabase Auth and the Data API with two groups and separate users. P3-01 still needs another model or backend and Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Full-corpus ingestion remains subject to source clearance.

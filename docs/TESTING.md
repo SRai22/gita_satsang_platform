@@ -49,6 +49,10 @@ From `apps/mobile/android`, run `./gradlew :private-journal:testReleaseUnitTest`
 3. Return to Explore. **Related by shared concepts** should offer BG 2.47 and BG 6.35 with the concept names. Open either and check that Library shows the corresponding verse.
 4. Search `BG 2.47` and check that it is the sole matching source. Search `BG 18.66` and check for “No supporting evidence in the sample corpus.” The results area should show just that message.
 
+## Private group database access
+
+Run `bash backend/supabase/test-local.sh` with PostgreSQL installed. It checks anonymous and outsider access, group-scoped admin permissions, direct write restrictions, and the loss of access after revocation. The concurrent test verifies that an admin queued behind their own revocation cannot revoke the admin who acted first. See the [local database procedure](../backend/supabase/README.md#local-verification). Once community sign-in and sync exist, also verify the same permissions through Supabase Auth and the Data API, and verify cache removal on the next device sync after revocation.
+
 ## Pilot gates
 
 Required before pilot: dependency and type checks; physical Android and iPhone/iPad tests; airplane mode reading/search; restart persistence; accessibility font size/VoiceOver/TalkBack; valid and invalid media links; session timezone; RLS adversarial tests for cross-tenant reads/writes and revocation; sync retries, tombstones, version conflicts; package hash, rollback, license and chapter numbering checks. Validate all released text against its edition. Model evaluation: retrieval recall on curated questions, exact quotation validity, citation precision/coverage, unsupported claims, abstention, plurality and human agency; human adjudication of philosophical boundaries. Test prompt injection in community content. Inspect memory, latency and battery on target devices; choose thresholds after measurement. Block release on privacy leaks, fabricated scripture, unauthorized data or severe accessibility failures. Record version, device, tests and known failures. CI is intentionally deferred until lockfile available.
