@@ -51,7 +51,22 @@ From `apps/mobile/android`, run `./gradlew :private-journal:testReleaseUnitTest`
 
 ## Private group database access
 
-Run `bash backend/supabase/test-local.sh` with PostgreSQL installed. It checks anonymous and outsider access, group-scoped admin permissions, direct write restrictions, and the loss of access after revocation. The concurrent test verifies that an admin queued behind their own revocation cannot revoke the admin who acted first. See the [local database procedure](../backend/supabase/README.md#local-verification). Once community sign-in and sync exist, also verify the same permissions through Supabase Auth and the Data API, and verify cache removal on the next device sync after revocation.
+Run `bash backend/supabase/test-local.sh` with PostgreSQL installed. It checks anonymous and outsider access, group-scoped admin permissions, direct write restrictions, and the loss of access after revocation. The concurrent test verifies that an admin queued behind their own revocation cannot revoke the admin who acted first. See the [local database procedure](../backend/supabase/README.md#local-verification).
+
+Run `bash backend/supabase/test-api.sh` with the Supabase CLI. It checks the same group rules through the Data API with access tokens issued by a disposable local Auth service. The invitation tests cover the wrong account, expiry, cancellation, concurrent redemption, and revocation of the issuer or invitee. The SQL run also tests the digest at rest and an unconfirmed Auth email. See the [integration procedure](../backend/supabase/README.md#supabase-auth-and-data-api-tests). Once mobile sync exists, verify removal of cached group data on the next sync after revocation.
+
+## Satsang membership
+
+1. Connect the app to a [local development project or an approved Supabase project](../backend/supabase/README.md#connect-the-mobile-app). Use an existing confirmed test account and a valid invite for its email.
+2. In **Satsang → Private groups**, sign in. Paste the code and tap **Join with code**. Check that only groups joined by that account are listed.
+3. Revoke a disposable test membership on the server, tap **Refresh groups and sessions**, and check that the revoked group and its sessions disappear. Sign out and verify the sign-in form returns.
+4. Force-stop the app with `adb shell am force-stop org.satsang.prototype`, reopen it, and return to **Satsang** to verify that a new sign-in is required. With airplane mode on, open **Library** and search for `equanimity` in **Explore**.
+
+## Upcoming Satsang sessions
+
+1. Install `.build/android/satsang-upcoming-sessions-usb.apk` over the connected membership demo. Leave USB connected to the computer running the local stack.
+2. Sign in from **Satsang → Private groups** with the same demo account. If it has already joined the sample group, look for **Sample Satsang study session** under **Upcoming sessions**. Check the group name and compare the start time with the fixture converted to the phone's time zone. For the December 20 demo, the fixture starts December 21, 2026 at 6:30 PM Pacific.
+3. Tap **Refresh groups and sessions** and check that the same session returns. Sign out and check that the list disappears.
 
 ## Pilot gates
 

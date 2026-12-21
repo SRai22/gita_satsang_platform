@@ -39,11 +39,16 @@ trap 'exit 143' TERM
     -o "-k $workdir -p 5432 -c listen_addresses='' -c statement_timeout=10000" start >/dev/null
 
 psql_local=("${PG_BIN:+$PG_BIN/}psql" -X -w -q -v ON_ERROR_STOP=1 -h "$workdir" -p 5432 -U postgres -d postgres)
+migrations=()
+for migration in "$backend_dir"/migrations/*.sql; do
+    migrations+=(-f "$migration")
+done
 "${psql_local[@]}" \
     -f "$backend_dir/tests/bootstrap.sql" \
-    -f "$backend_dir/migrations/20261214000100_private_group_membership.sql" \
-    -f "$backend_dir/tests/private_groups.sql" >"$workdir/main.log" 2>&1
-echo "PASS: membership, tenant isolation, and revocation"
+    "${migrations[@]}" \
+    -f "$backend_dir/tests/private_groups.sql" \
+    -f "$backend_dir/tests/private_invites.sql" >"$workdir/main.log" 2>&1
+echo "PASS: membership, tenant isolation, revocation, and private invitations"
 
 "${psql_local[@]}" -v ready_file="$workdir/ready" \
     -f "$backend_dir/tests/revoke_first_admin.sql" >"$workdir/first.log" 2>&1 &

@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import 'react-native-url-polyfill/auto';
+import Constants from 'expo-constants';
+import { Alert, AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Storage from 'expo-sqlite/kv-store';
 import {
@@ -13,10 +15,18 @@ import { validateMediaUrl } from '../../packages/media-engine/src';
 import type { Passage } from '../../packages/shared-types/src';
 import type { StudyEvidencePacket } from '../../packages/knowledge-engine/src/study-evidence';
 import PrivateJournal from './PrivateJournal';
+import SatsangMembership from './SatsangMembership';
+import { createCommunityClient } from './community-client.cjs';
 import { removeCachedLearningExport, shareLearningActivity } from './learning-export';
 import { openScriptureReader, type ScriptureReader } from './scripture';
 
 const tabs = ['Home', 'Library', 'Explore', 'Satsang', 'My Journey'] as const;
+const communitySettings = Constants.expoConfig?.extra?.community;
+const usbCommunityDemo = Platform.OS === 'android' && communitySettings?.usbDemo === true;
+
+function openCommunityClient() {
+  return createCommunityClient(communitySettings, __DEV__ || usbCommunityDemo);
+}
 type Tab = typeof tabs[number];
 type ReaderState = { status: 'loading' | 'error' } | { status: 'ready'; reader: ScriptureReader };
 type PassageView = { id: string; mode: 'reading' | 'practice' };
@@ -128,6 +138,7 @@ function useStudyDate() {
 
 function Workspace() {
   const [tab, setTab] = useState<Tab>('Home');
+  const [communityClient, setCommunityClient] = useState(openCommunityClient);
   const [selected, setSelected] = useState<PassageView | null>(null);
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
@@ -359,6 +370,11 @@ function Workspace() {
     if (!ready) return <Text>Loading local study data…</Text>;
     if (tab === 'Satsang') {
       return <>
+        <Tile title={usbCommunityDemo ? 'Private groups · USB demo' : 'Private groups'}>
+          {communityClient ? <SatsangMembership client={communityClient} Button={Button} styles={s}
+            discardSession={() => setCommunityClient(openCommunityClient())} />
+            : <Text style={s.muted}>This build has no private-group connection configured.</Text>}
+        </Tile>
         <Tile title="Existing Zoom meeting">
           <TextInput accessibilityLabel="Zoom meeting URL" autoCapitalize="none" keyboardType="url" value={zoom} onChangeText={setZoom} placeholder="https://…zoom.us/j/…" style={s.input} />
           <Button label="Join Zoom" onPress={() => void launch(zoom, 'zoom')} />
@@ -367,7 +383,6 @@ function Workspace() {
           <TextInput accessibilityLabel="YouTube recording URL" autoCapitalize="none" keyboardType="url" value={youtube} onChangeText={setYoutube} placeholder="https://youtu.be/…" style={s.input} />
           <Button label="Watch on YouTube" onPress={() => void launch(youtube, 'youtube')} />
         </Tile>
-        <Text style={s.muted}>Local link preview only. Shared schedules, sign-in and archive metadata are pending.</Text>
       </>;
     }
     if (tab === 'My Journey') {

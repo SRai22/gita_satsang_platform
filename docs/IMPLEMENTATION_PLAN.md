@@ -17,8 +17,8 @@ Status legend — scaffolded: source exists and native verification is pending. 
 | P2-03 | verified locally | Isolated private journal | My Journey supports offline entry creation, editing, and deletion. The user reported passing the Android journal smoke test. Isolation and Android cipher tests passed. Backup and restore, Apple device, and accessibility checks remain pending. |
 | P3-01 | verified locally | Local model capability benchmark (parallel) | Two Redmi CPU builds completed the same eight cases. The ARM dot-product build reduced median first text from 37.9 s to 9.31 s. Both passed three status and citation checks. Other model and Apple device comparisons remain pending. |
 | P3-02 | verified locally | Evidence packet generation and validation | Explore displays attributed SQLite matches, a study question, and bounded links based on shared concepts. The user reported the Android smoke test passed. Apple device checks and review of future model-generated claims remain pending. |
-| P4-01 | in progress | Private group auth/RLS/sync | PostgreSQL tests passed for group isolation, role restrictions and concurrent revocation. Supabase Auth and Data API tests, invites, and sync remain pending. |
-| P4-02 | open | Session curriculum and reminders | P4-01; recurrence and timezone tests |
+| P4-01 | in progress | Private group auth/RLS/sync | Local Auth and Data API tests passed. The user verified sign-in, invite redemption, and sign-in after force-stop on Android. Invite delivery and offline sync remain pending. |
+| P4-02 | in progress | Session curriculum and reminders | Upcoming private-group sessions passed Data API and Android smoke tests. Scheduling, recurrence, curriculum, and reminders remain pending. |
 | P4-03 | scaffolded | Zoom/YouTube links | P4-01/02 for shared links; native launch, timestamps/archive |
 | P4-04 | open | Inquiries, attributed perspectives, reviews | P4-01; edit history, status and visibility independent |
 | P5-01 | open | Pilot with existing group | rights, accessibility, device tests and feedback |
@@ -58,4 +58,16 @@ The user reported that all [Explore evidence smoke tests](TESTING.md#explore-stu
 
 December 14, 2026 — added the [private group database foundation](../backend/supabase/README.md). The PostgreSQL 16.16 checks passed for anonymous and outsider denial, membership and roster visibility, restricted writes, and concurrent revocation.
 
-Continue P4-01 by verifying the membership rules through Supabase Auth and the Data API with two groups and separate users. P3-01 still needs another model or backend and Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Full-corpus ingestion remains subject to source clearance.
+December 14, 2026 — passed the [local Supabase Auth and Data API tests](../backend/supabase/README.md#supabase-auth-and-data-api-tests) with four synthetic users and two groups. An existing Auth session lost access to the revoked group on the next API read and still had access to its other group.
+
+December 14, 2026 — verified [invite-only membership](../backend/supabase/README.md#invite-only-membership) on the local Supabase stack. Admins can issue and cancel codes for their group, and the invited confirmed account can join as a learner. Concurrent requests added at most one membership, and a revoked membership could not be restored by a code.
+
+December 20, 2026 — added optional [Satsang sign-in and invite redemption](../backend/supabase/README.md#connect-the-mobile-app). The mobile client passed a local Supabase test for signing in, joining with a code, refreshing after revocation, and signing out. Sessions last for the current app process.
+
+December 20, 2026 — confirmed that the first Satsang APK on the phone had no project connection. Added a [connected Android USB demo](../backend/supabase/README.md#standalone-android-usb-demo) with synthetic credentials, an unused invite and loopback-only access to the local stack.
+
+December 20, 2026 — the user verified sign-in, joining the group with a code, and the sign-in form returning after a force-stop on Android. The [upcoming session list](TESTING.md#upcoming-satsang-sessions) now loads live from Supabase for active group members. The existing USB demo account and membership were preserved, and the app client returned the sample session.
+
+December 20, 2026 — the user verified on Android that the sample session showed the correct local time, returned after refresh, and disappeared on sign-out.
+
+Next, add one-off session scheduling for group facilitators. P3-01 still needs another model or backend and Apple device measurements using the same cases. Journal backup and restore and Apple device checks remain pending. Ingestion of the remaining chapters is subject to source clearance and edition checks.

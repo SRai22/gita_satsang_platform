@@ -1,0 +1,15 @@
+if (System.getenv('SATSANG_ANDROID_USB_DEMO') != '1') {
+    throw new GradleException('The USB overlay requires SATSANG_ANDROID_USB_DEMO=1.')
+}
+
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    project.pluginManager.withPlugin('com.android.application') {
+        def overlay = new File(project.rootDir, '../tools/usb-demo')
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            def release = android.sourceSets.getByName('release')
+            release.manifest.srcFile(new File(overlay, 'AndroidManifest.xml'))
+            release.res.srcDir(new File(overlay, 'res'))
+        }
+    }
+}
